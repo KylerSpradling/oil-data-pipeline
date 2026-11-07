@@ -12,6 +12,12 @@ Dates are conversational milestones, not necessarily implementation dates. `Deci
 | 2026-11-07 | Preferred | Repository name `oil-data-pipeline`, broadly oil-focused rather than Strait-only; GitHub centralizes code/docs across machines. |
 | 2026-11-07 | Preferred | Create repo and maintain Markdown context with `AGENTS.md`; keep existing planning PDFs as supplemental reference. |
 | 2026-11-07 | Suggested | First exploratory endpoint `/api/crossings/daily?days=30`, but prior V1 guide prioritizes `/api/crossings?hours=24` for event-level ingestion. Explore and select intentionally. |
+| 2026-11-07 | Verified | Hormuz API reachable from Python; `/api/crossings?hours=24` returns a JSON list of crossing records. |
+| 2026-11-07 | Decided | Explore with JSON, not CSV. CSV loses types and can't distinguish null from blank. CSV option noted but not used for loading. |
+| 2026-11-07 | Proposed | Store timestamps as UTC in `datetime2(6)` with `_utc` column suffix; never convert to local time in storage. |
+| 2026-11-07 | Proposed | In cleaned/normalized data, treat `destination` values `'0'`, `''`, `'CLASS B'` and `FOR ORDER` as NULL. Keep raw values untouched. `FOR ORDER` kept as a meaningful value. |
+| 2026-11-07 | Proposed | Prototype with stg + tgt (familiar pattern). Add a raw layer before scheduling, because the source can't be re-pulled beyond 720 hours and provider corrections overwrite history. |
+
 
 ## Open decisions — do not silently assume
 - Final SQL database name: `PersonalDW`, `OilAnalytics`, or another name?
