@@ -31,3 +31,5 @@ output/
 *.db
 
 # Keep docs/reference/ PDFs only when deliberately added; no blanket PDF ignore.
+
+
