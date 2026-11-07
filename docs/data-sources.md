@@ -38,3 +38,34 @@ The frozen V1 guide called for **daily Brent (`RBRTE`) and WTI (`RWTC`)** series
 - Document observation and units in this file; avoid defining SQL columns from assumptions.
 - Compare recent event-level feed with daily aggregate endpoint before choosing the first ingestion path.
 - Do not persist large volumes of API data in Git.
+
+### Observed behavior (2026-11-07)
+Sources: provider docs at `/api-docs` and `/llms.txt` (**Doc**), and one sample pull of `/api/crossings?hours=24` (**Obs**).
+
+**Provider facts (Doc)**
+- Base URL: `https://hormuz.data-tracking.net`
+- Data from AIS transponders, polled every 30 minutes, 24/7.
+- Crossings retained since tracking began (March 2026).
+- Time windows capped at 720 hours / 30 days; larger values are silently reduced, not rejected.
+- `?format=csv` supported on `/api/crossings`, `/api/crossings/daily`, `/api/oil_export/daily`, `/api/gas_export/daily`, `/api/ships/daily`.
+- No paging documented. No numeric rate limit; "keep request rates reasonable."
+- Zones: Persian Gulf lat 23.5–30.24, lon 47.36–56.15; Gulf of Oman lat 22.4–26.09, lon 56.3–60.89.
+- License: CC BY 4.0, attribution to hormuz.data-tracking.net.
+- No official field definitions published → see `data-dictionary.md`.
+
+**Sample observations (Obs)**
+- JSON response is a list of crossing records; 15 fields per record.
+- A `hours=24` request returned rows with `detected_at` on Nov 5 and Nov 6. The window may filter on a different timestamp, or records may arrive late.
+- `crossing_id` is not ordered by `detected_at`.
+- `detected_at` values cluster at :01 / :31 past the hour, and several rows share identical timestamps → likely poll time, not actual crossing time.
+- CSV output loses type and null information (blank vs null indistinguishable).
+
+**Implications**
+- History older than 720 hours can't be re-pulled from the source.
+- Incremental loads cannot rely on "max detected_at" or "max crossing_id" alone.
+
+**Open questions**
+- What timestamp does `hours` filter on?
+- Do existing `crossing_id` values change between pulls?
+- Are blanks in JSON `null`, `""`, or missing keys?
+- Meaning of `outside` zone and `gap_hours`.
