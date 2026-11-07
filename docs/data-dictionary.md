@@ -26,6 +26,7 @@ Legend — **Doc**: stated in provider docs. **Obs**: observed in samples (date)
 | dwt | decimal | yes | Deadweight (tonnes?) | Inf | Blanks seen |
 | length | decimal | ? | Length (metres?) | Inf | |
 | destination | text | yes | AIS free-text destination | Obs | Dirty; cleaning rules TBD |
+| first_seen_zone | text | ? | Zone before crossing | Obs | persian_gulf, gulf_of_oman, outside. `outside` = position in neither documented zone box (Inf); lon 56.15–56.3 gap is roughly the strait itself. Sample `outside` rows had large gap_hours (99.5, 354). |
 
 ## Open questions
 - Is a blank in JSON `null`, `""`, or a missing key?
