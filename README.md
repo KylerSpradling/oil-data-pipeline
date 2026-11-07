@@ -11,7 +11,9 @@ Public maritime / EIA API → Python ETL (developed on MacBook or Windows deskto
 - [`AGENTS.md`](AGENTS.md): instructions for VS Code Codex.
 - [`docs/project-scope.md`](docs/project-scope.md): V1 scope and exclusions.
 - [`docs/architecture.md`](docs/architecture.md): actual setup vs proposed design.
-- [`docs/data-sources.md`](docs/data-sources.md): candidate source endpoints and exploration questions.
+- [`docs/data-sources.md`](docs/data-sources.md): candidate source endpoints, exploration questions and observed API behavior.
+- [`docs/data-dictionary.md`](docs/data-dictionary.md): field definitions (documented vs inferred).
+- [`docs/next-steps.md`](docs/next-steps.md): high-level plan from exploration to the first SQL load.
 - [`docs/decisions.md`](docs/decisions.md): decision log and unresolved design choices.
 - [`docs/roadmap.md`](docs/roadmap.md): completed infrastructure and next deliverables.
 - [`docs/codex-handoff.md`](docs/codex-handoff.md): context from earlier ChatGPT planning discussions and prompt to start with.

@@ -12,9 +12,10 @@
 - [x] Initialize/verify Git repository `oil-data-pipeline`, `main` branch, GitHub remote.
 - [x] Add Codex handoff docs and original project planning references.
 - [x] Add a suitable `.gitignore`; do not commit secrets or extracts.
-- [ ] Make a sample Python request to the Hormuz API.
-- [ ] Document actual response schema, grain, nulls, timestamps, units, potential keys and API behavior.
-- [ ] Decide first *prototype* endpoint, keeping eventual V1 event-level needs in view.
+- [x] Make a sample Python request to the Hormuz API.
+- [x] Document actual response schema, grain, nulls, timestamps, units, potential keys and API behavior. (First pass: `data-sources.md`, `data-dictionary.md`; some units/meanings still inferred.)
+- [ ] Decide first *prototype* endpoint, keeping eventual V1 event-level needs in view. (Leaning `/api/crossings`.)
+- [ ] Load an append-only pull log for several days to measure late arrivals and record changes. See `next-steps.md`.
 
 ## Phase 2B — First reproducible API → SQL prototype
 - [ ] Choose database name and minimal SQL schema based on inspected data.

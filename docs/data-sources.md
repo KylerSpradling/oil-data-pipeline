@@ -55,17 +55,30 @@ Sources: provider docs at `/api-docs` and `/llms.txt` (**Doc**), and one sample 
 
 **Sample observations (Obs)**
 - JSON response is a list of crossing records; 15 fields per record.
-- A `hours=24` request returned rows with `detected_at` on Nov 5 and Nov 6. The window may filter on a different timestamp, or records may arrive late.
-- `crossing_id` is not ordered by `detected_at`.
+- `crossing_id` is not ordered by `detected_at`; high IDs can carry old dates (e.g. 9258 dated 2026-11-05).
 - `detected_at` values cluster at :01 / :31 past the hour, and several rows share identical timestamps → likely poll time, not actual crossing time.
 - CSV output loses type and null information (blank vs null indistinguishable).
+- `hours` does **not** filter on `detected_at`. Window test (`Scripts/explore_hours_window.py`, run ~22:27 UTC):
+
+  | `hours` | rows | oldest `detected_at` | rows older than window |
+  |---|---|---|---|
+  | 1 | 1 | 8.8h ago | 1 |
+  | 6 | 2 | 8.8h ago | 1 |
+  | 12 | 8 | 27.1h ago | 2 |
+  | 24 | 16 | 68.3h ago | 2 |
+  | 48 | 58 | 68.3h ago | 5 |
+
+  Likely filters on record creation time (Inf). Crossings can be recorded ≥44h after `detected_at`; the late rows seen had long `gap_hours` (47.5, 99.5), suggesting vessels reappearing after AIS gaps (Inf).
 
 **Implications**
 - History older than 720 hours can't be re-pulled from the source.
 - Incremental loads cannot rely on "max detected_at" or "max crossing_id" alone.
+- Back-to-back `hours=24` pulls with append would only work if every run were perfectly timed and the filter assumption held; failures/drift cause gaps, reruns cause duplicates.
+- Proposed pattern: overlapping look-back window (e.g. 72h) + `MERGE` on `crossing_id`. See `decisions.md`.
+- Daily totals for recent days may rise as late records arrive.
 
 **Open questions**
-- What timestamp does `hours` filter on?
+- How late do records arrive in practice (distribution of record arrival vs `detected_at`)? → answer with the pull log, see `next-steps.md`.
 - Do existing `crossing_id` values change between pulls?
 - Are blanks in JSON `null`, `""`, or missing keys?
 - Meaning of `outside` zone and `gap_hours`.
