@@ -9,9 +9,9 @@
 - [x] Verify SQL Server remains reachable while Windows is at sign-in screen.
 
 ## Phase 2A — Project bootstrap and source discovery (now)
-- [ ] Initialize/verify Git repository `oil-data-pipeline`, `main` branch, GitHub remote.
-- [ ] Add Codex handoff docs and original project planning references.
-- [ ] Add a suitable `.gitignore`; do not commit secrets or extracts.
+- [x] Initialize/verify Git repository `oil-data-pipeline`, `main` branch, GitHub remote.
+- [x] Add Codex handoff docs and original project planning references.
+- [x] Add a suitable `.gitignore`; do not commit secrets or extracts.
 - [ ] Make a sample Python request to the Hormuz API.
 - [ ] Document actual response schema, grain, nulls, timestamps, units, potential keys and API behavior.
 - [ ] Decide first *prototype* endpoint, keeping eventual V1 event-level needs in view.
