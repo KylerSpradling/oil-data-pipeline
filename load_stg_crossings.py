@@ -2,6 +2,7 @@ import pandas as pd
 import requests
 from pathlib import Path
 import sqlalchemy as sa
+import logging
 from dotenv import dotenv_values
 
 ROOT_DIR: Path = Path(__file__).resolve().parent
@@ -9,18 +10,29 @@ OUTPUT_DIR: Path = ROOT_DIR / "output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 config = dotenv_values(ROOT_DIR / ".env")
-    
+
 BASE_URL: str = "https://hormuz.data-tracking.net"
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
+
 
 def fetch_crossings() -> list[dict]:
     '''Fetch crossings data from the API.'''
-    response = requests.get(
-        f"{BASE_URL}/api/crossings",
-        params={"hours": 24},
-        timeout=30,
-    )
-    response.raise_for_status()
-    return response.json()
+    try:
+        response = requests.get(
+            f"{BASE_URL}/api/crossings",
+            params={"hours": 24},
+            timeout=30,
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as e:
+        logger.error(f"Failed to fetch crossings data: {e}")
+        raise
 
 
 def transform_crossings(data: list[dict]) -> pd.DataFrame:
@@ -56,13 +68,18 @@ def load_stg_crossings(df: pd.DataFrame) -> None:
 
 def main():
     data = fetch_crossings()
-    df = transform_crossings(data)
-    load_stg_crossings(df)
     
-    # Save the crossings data to a CSV file.
-    df.to_csv(OUTPUT_DIR / f"crossings_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.csv", index=False)
-
-
+    df = transform_crossings(data)
+    
+    logger.info("Loading crossings data into the staging table.")
+    load_stg_crossings(df)
+    logger.info("Crossings data loaded into the staging table.")
+    
+    csv_path = OUTPUT_DIR / f"crossings_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    df.to_csv(csv_path, index=False)
+    logger.info(f"Crossings data saved to {csv_path}.")
+    
+    logger.info("Pipeline execution completed.")
 
 if __name__ == "__main__":
     main()
