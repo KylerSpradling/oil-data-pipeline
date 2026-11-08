@@ -1,10 +1,15 @@
 import pandas as pd
 import requests
 from pathlib import Path
+import sqlalchemy as sa
+from dotenv import dotenv_values
 
 ROOT_DIR: Path = Path(__file__).resolve().parent
 OUTPUT_DIR: Path = ROOT_DIR / "output"
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+config = dotenv_values(ROOT_DIR / ".env")
+    
 BASE_URL: str = "https://hormuz.data-tracking.net"
 
 def fetch_crossings() -> list[dict]:
@@ -29,13 +34,34 @@ def transform_crossings(data: list[dict]) -> pd.DataFrame:
     return df
 
 
+def connect_to_database() -> sa.engine.Engine:
+    '''Create a connection to the SQL Server database.'''
+    from urllib.parse import quote_plus
+    conn_str = (
+        "Driver={ODBC Driver 18 for SQL Server};"
+        f"Server={config['DB_SERVER']};"
+        f"Database={config['DB_NAME']};"
+        f"UID={config['DB_USER']};"
+        f"PWD={config['DB_PASSWORD']};"
+        "TrustServerCertificate=yes;"
+    )
+    return sa.create_engine(f"mssql+pyodbc:///?odbc_connect={quote_plus(conn_str)}")
+
+
+def load_stg_crossings(df: pd.DataFrame) -> None:
+    '''Load crossings data into the staging table.'''
+    engine = connect_to_database()
+    df.to_sql("stg_crossings", engine, if_exists="append", index=False)
+
+
 def main():
     data = fetch_crossings()
     df = transform_crossings(data)
-    print(df)
-    print(df.dtypes)
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    load_stg_crossings(df)
+    
+    # Save the crossings data to a CSV file.
     df.to_csv(OUTPUT_DIR / f"crossings_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.csv", index=False)
+
 
 
 if __name__ == "__main__":
