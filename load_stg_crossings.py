@@ -2,8 +2,9 @@ import pandas as pd
 import requests
 from pathlib import Path
 import sqlalchemy as sa
-import logging
+from urllib.parse import quote_plus
 from dotenv import dotenv_values
+import logging
 
 ROOT_DIR: Path = Path(__file__).resolve().parent
 OUTPUT_DIR: Path = ROOT_DIR / "output"
@@ -48,7 +49,6 @@ def transform_crossings(data: list[dict]) -> pd.DataFrame:
 
 def connect_to_database() -> sa.engine.Engine:
     '''Create a connection to the SQL Server database.'''
-    from urllib.parse import quote_plus
     conn_str = (
         "Driver={ODBC Driver 18 for SQL Server};"
         f"Server={config['DB_SERVER']};"
