@@ -21,8 +21,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def fetch_crossings() -> list[dict]:
-    '''Fetch crossings data from the API.'''
+def fetch_crossings() -> pd.DataFrame:
+    '''Fetch crossings & transform data from the API.'''
     try:
         response = requests.get(
             f"{BASE_URL}/api/crossings",
@@ -30,20 +30,17 @@ def fetch_crossings() -> list[dict]:
             timeout=30,
         )
         response.raise_for_status()
-        return response.json()
+        df = pd.DataFrame(response.json())
+        return transform_crossings(df)
     except requests.RequestException as e:
         logger.error(f"Failed to fetch crossings data: {e}")
         raise
 
 
-def transform_crossings(data: list[dict]) -> pd.DataFrame:
+def transform_crossings(df: pd.DataFrame) -> pd.DataFrame:
     '''Transform crossings data into a DataFrame.'''
-    df = pd.DataFrame(data)
-    # Example transformation: convert 'detected_at' to datetime
     if 'detected_at' in df.columns:
         df['detected_at'] = pd.to_datetime(df['detected_at'], utc=True)
-    #if 'first_seen_zone' in df.columns:
-    #    df['first_seen_zone'] = df['first_seen_zone'].str.replace('_', ' ', regex=False).str.title()
     return df
 
 
@@ -62,14 +59,16 @@ def connect_to_database() -> sa.engine.Engine:
 
 def load_stg_crossings(df: pd.DataFrame) -> None:
     '''Load crossings data into the staging table.'''
-    engine = connect_to_database()
-    df.to_sql("stg_crossings", engine, if_exists="append", index=False)
+    try:
+        engine = connect_to_database()
+        df.to_sql("stg_crossings", engine, if_exists="append", index=False)
+    except sa.exc.SQLAlchemyError as e:
+        logger.error(f"Failed to load crossings data: {e}")
+        raise
 
 
 def main():
-    data = fetch_crossings()
-    
-    df = transform_crossings(data)
+    df = fetch_crossings()
     
     logger.info("Loading crossings data into the staging table.")
     load_stg_crossings(df)
@@ -83,3 +82,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
+    
+    #if 'first_seen_zone' in df.columns:
+    #    df['first_seen_zone'] = df['first_seen_zone'].str.replace('_', ' ', regex=False).str.title()
