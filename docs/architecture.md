@@ -26,8 +26,86 @@ Hormuz API + EIA API
  optional dashboards, later
 ```
 
-## Database design — not finalized
-Earlier generic home-server instructions used the illustrative database name `PersonalDW` and schemas `raw`, `stg`, `dw`, `etl`. Subsequent oil-project discussion suggested `OilAnalytics` with possible `raw`, `stg`, and `analytics` schemas. **Neither name is confirmed as created or final.** The repository should not assume the database exists. Pick the name after exploration, then document a single approved convention. Start simple; permanent staging tables are optional.
+## Database design — confirmed 2026-11-09
+Database name: `OilAnalytics` on XPS SQL Server.
+
+### Data flow
+
+```
+API (hormuz.data-tracking.net)
+        │
+        ▼
+   Python ETL
+   (fetch + transform)
+        │
+        ▼
+┌───────────────────┐
+│  stg_crossings    │  ← Truncate & reload daily
+│  (staging table)  │
+└─────────┬─────────┘
+          │
+          ▼
+┌───────────────────┐
+│  tgt_crossings    │  ← Append new records only
+│  (target table)   │    (dedupe by crossing_id)
+└───────────────────┘
+```
+
+### Staging table (`stg_crossings`)
+
+- **Pattern**: Truncate and reload daily
+- **Method**: Uses `TRUNCATE TABLE` + `INSERT` (not `if_exists="replace"`) to preserve table schema with `load_date` default
+- **Purpose**: Holds the latest 24 hours of transformed data from the API
+- **load_date column**: Included for verification that daily loads are running correctly
+- **Transformations applied in Python before loading**:
+  - Rename `flag` → `country`
+  - Format `first_seen_zone`: replace underscores with spaces, title case
+  - Format `last_seen_zone`: replace underscores with spaces, title case
+  - Format `transit_path`: title case
+  - Convert `detected_at` to UTC datetime
+
+### Target table (`tgt_crossings`)
+
+- **Pattern**: Append-only with deduplication
+- **Purpose**: Historical record of all crossings
+- **Deduplication**: Uses `crossing_id` as the natural key
+- **Insert logic**: Only inserts records where `crossing_id` does not already exist
+- **load_date column**: Included for auditing when records were loaded
+
+### Why ELT?
+
+- Transformations are lightweight (renames, formatting)
+- Python handles transforms before staging load
+- SQL Server handles deduplication during target load
+- Storage constraint (~200GB) favors this approach over raw staging + views
+
+See `decisions.md` for full decision log and schema details in `sql/tables/`.
+
+### Pipeline execution
+
+The pipeline runs daily via `load_stg_crossings.py`:
+
+1. **Fetch**: GET `/api/crossings?hours=24` from API
+2. **Transform**: Apply column renames and formatting
+3. **Load Staging**: Truncate and reload `stg_crossings` (load_date auto-populated)
+4. **Load Target**: Insert new records to `tgt_crossings` (where `crossing_id` not exists)
+
+### Configuration
+
+Database credentials stored in `.env`:
+
+```
+DB_SERVER=xps-server,1433
+DB_NAME=OilAnalytics
+DB_USER=etl_admin
+DB_PASSWORD=<password>
+```
+
+### Dependencies
+
+- Python packages: `pandas`, `requests`, `sqlalchemy`, `pyodbc`, `python-dotenv`
+- ODBC Driver 18 for SQL Server
+- OpenSSL (macOS requires `DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib`)
 
 ## Deployment — later phase
 The original minimal workflow: GitHub as source of truth; work on Mac/desktop; clone the repo onto XPS; manually approve/deploy with `git pull --ff-only origin main` when ready. A task scheduler and configuration are added only after manual ETL works. CI/CD and release automation are deliberately deferred.
