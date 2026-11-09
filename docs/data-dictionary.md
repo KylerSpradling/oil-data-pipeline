@@ -23,7 +23,7 @@ Legend — **Doc**: stated in provider docs. **Obs**: observed in samples (date)
 | ship_name | text | ? | Vessel name | Obs | Can be numeric (e.g. "25399") |
 | ship_type | int | ? | Coarse type code | Inf | 2 fishing, 3 special/tug, 7 cargo, 8 tanker (roughly AIS groups) |
 | ship_category | text | ? | Type label | Obs | e.g. Oil/Chemical Tanker, Bulk Carrier, Landing Craft |
-| flag | char(2) | ? | Flag country code | Inf | KM, MH, IR, PA, … |
+| flag | char(2) | ? | Flag country code | Inf | KM, MH, IR, PA, … Renamed to `country` in staging/target tables. |
 | dwt | decimal | yes | Deadweight (tonnes?) | Inf | Blanks seen |
 | length | decimal | ? | Length (metres?) | Inf | |
 | destination | text | yes | AIS free-text destination | Obs | Dirty: blank, `0`, `CLASS B`, `FOR ORDER`, `U.A.E` / `AUH UAE`. Cleaning rule proposed in `decisions.md` |

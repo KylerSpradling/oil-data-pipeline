@@ -19,18 +19,27 @@ Dates are conversational milestones, not necessarily implementation dates. `Deci
 | 2026-11-07 | Proposed | Incremental loading: overlapping look-back window (start at 72h) + `MERGE` on `crossing_id`, not append or "max detected_at". Reason: `hours` doesn't filter on `detected_at`, records arrive ≥44h late, and append can't tolerate failed/late runs or reruns. Tune window after measuring arrival delays. |
 | 2026-11-07 | Proposed | Prototype with stg + tgt (familiar pattern). Keep an append-only raw/pull log, because the source can't be re-pulled beyond 720 hours and provider corrections overwrite history. |
 | 2026-11-07 | Proposed | Next step: append-only pull-log table, loaded manually for several days, to measure arrival delays and record changes before designing the deduplicated target. See `next-steps.md`. |
+| 2026-11-09 | Decided | Database name: `OilAnalytics`. Created on XPS SQL Server. |
+| 2026-11-09 | Decided | ELT approach: Python handles lightweight transforms before loading; SQL Server handles deduplication during target load. Storage constraint (~200GB) favors this over raw staging + views. |
+| 2026-11-09 | Decided | Staging pattern: `TRUNCATE TABLE` + `INSERT` (not pandas `if_exists="replace"`) to preserve table schema with `load_date DEFAULT GETDATE()`. |
+| 2026-11-09 | Decided | Target pattern: Append-only with deduplication by `crossing_id`. Insert only where `crossing_id` does not already exist. |
+| 2026-11-09 | Decided | API window: 24 hours for daily runs. Staging truncates and reloads each day. |
+| 2026-11-09 | Decided | Column rename: `flag` → `country` in Python transform before loading. More descriptive field name. |
+| 2026-11-09 | Decided | Zone formatting: Replace underscores with spaces, apply title case to `first_seen_zone`, `last_seen_zone`, and `transit_path`. |
+| 2026-11-09 | Decided | Include `load_date DATETIME2 NOT NULL DEFAULT GETDATE()` on both staging (for verification) and target (for auditing). |
+| 2026-11-09 | Decided | Python environment: Uses `python-dotenv` for credentials (`.env` file), `sqlalchemy` + `pyodbc` for SQL Server connectivity. |
+| 2026-11-09 | Verified | ODBC Driver 18 for SQL Server on macOS requires `DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib` for OpenSSL. |
 
 
 ## Open decisions — do not silently assume
-- Final SQL database name: `PersonalDW`, `OilAnalytics`, or another name?
-- SQL schema names/layers (`raw`, `stg`, `dw`, `analytics`, `etl`) and whether raw payloads are stored verbatim.
-- Main maritime grain (individual crossing events vs daily aggregates) and load cadence.
-- Source identifiers, update/late-arrival rules, idempotent upsert implementation.
-- Python environment/dependency management, database connector and authentication.
+- ~~Final SQL database name~~ → Resolved: `OilAnalytics`
+- ~~SQL schema names/layers~~ → Resolved: Using `stg_crossings` and `tgt_crossings` tables in `dbo` schema. No raw layer for now.
+- ~~Main maritime grain~~ → Resolved: Individual crossing events, daily load cadence.
+- ~~Source identifiers, update/late-arrival rules~~ → Resolved: `crossing_id` as natural key, dedupe on insert.
+- ~~Python environment/dependency management~~ → Resolved: `python-dotenv`, `sqlalchemy`, `pyodbc`.
+- ~~Where transformations live~~ → Resolved: Python (before load to staging).
 - XPS scheduler account, logging paths, and alert channel.
 - Public/private repository status and release strategy (private was recommended, not verified).
-- Where transformations live: T-SQL (raw → stg via INSERT…SELECT) or Python (parse before load). Keep each rule in one place.
-- Raw storage form: one text row per record, or full JSON payload in `nvarchar(max)` parsed with `OPENJSON`.
 
 ## Template for future decisions
 `YYYY-MM-DD — [Decided/Proposed] — Problem; options; chosen approach; reasons; consequences.`
