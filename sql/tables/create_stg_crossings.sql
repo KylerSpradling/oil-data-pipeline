@@ -7,7 +7,7 @@ CREATE TABLE dbo.stg_crossings (
     direction VARCHAR(MAX) NULL,
     dwt FLOAT NULL,
     first_seen_zone VARCHAR(MAX) NULL,
-    flag VARCHAR(50) NULL,
+    country  VARCHAR(50) NULL,
     gap_hours FLOAT NULL,
     last_seen_zone VARCHAR(MAX) NULL,
     length FLOAT NULL,
