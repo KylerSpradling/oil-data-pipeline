@@ -7,7 +7,7 @@ from urllib.parse import quote_plus
 from dotenv import dotenv_values
 import logging
 
-ROOT_DIR: Path = Path(__file__).resolve().parent
+ROOT_DIR: Path = Path(__file__).resolve().parent.parent
 
 config = dotenv_values(ROOT_DIR / ".env")
 
@@ -25,7 +25,7 @@ def fetch_crossings() -> pd.DataFrame:
     try:
         response = requests.get(
             f"{BASE_URL}/api/crossings",
-            params={"hours": 72},
+            params={"hours": 24},
             timeout=30,
         )
         response.raise_for_status()
