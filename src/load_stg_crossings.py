@@ -25,7 +25,7 @@ def fetch_crossings() -> pd.DataFrame:
     try:
         response = requests.get(
             f"{BASE_URL}/api/crossings",
-            params={"hours": 48},
+            params={"hours": 72},
             timeout=30,
         )
         response.raise_for_status()
@@ -45,7 +45,10 @@ def transform_crossings(df: pd.DataFrame) -> pd.DataFrame:
         df['detected_at'] = pd.to_datetime(df['detected_at'], utc=True)
 
     # Rename columns
-    df = df.rename(columns={'flag': 'country'})
+    df = df.rename(columns={
+        'flag': 'country',
+        'length': 'length_meters'
+        })
 
     # Format zone values
     if 'first_seen_zone' in df.columns:
@@ -54,6 +57,8 @@ def transform_crossings(df: pd.DataFrame) -> pd.DataFrame:
         df['last_seen_zone'] = df['last_seen_zone'].str.replace('_', ' ').str.title()
     if 'transit_path' in df.columns:
         df['transit_path'] = df['transit_path'].str.title()
+    if 'destination' in df.columns:
+        df['destination'] = df['destination'].replace(['0', 'CLASS B'], None)
 
     return df
 
