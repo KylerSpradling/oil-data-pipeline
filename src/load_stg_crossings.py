@@ -25,7 +25,7 @@ def fetch_crossings() -> pd.DataFrame:
     try:
         response = requests.get(
             f"{BASE_URL}/api/crossings",
-            params={"hours": 72},
+            params={"hours": 48},
             timeout=30,
         )
         response.raise_for_status()
@@ -76,24 +76,52 @@ def connect_to_database() -> sa.engine.Engine:
     return sa.create_engine(f"mssql+pyodbc:///?odbc_connect={quote_plus(conn_str)}")
 
 
-def load_stg_crossings(df: pd.DataFrame) -> None:
+def load_stg_crossings(df: pd.DataFrame, engine: sa.engine.Engine) -> None:
     '''Truncate and reload staging table.'''
-    try:
-        engine = connect_to_database()
+    try: 
+        with engine.begin() as conn:
+            conn.execute(text("TRUNCATE TABLE stg_crossings"))
         df.to_sql("stg_crossings", engine, if_exists="append", index=False)
         logger.info(f"Loaded {len(df)} rows to stg_crossings")
     except sa.exc.SQLAlchemyError as e:
         logger.error(f"Failed to load staging data: {e}")
         raise
     
+def load_target_crossings(engine: sa.engine.Engine) -> None:
+    '''Insert new records from staging to target table.'''
+    try:
+        query = text("""
+            INSERT INTO tgt_crossings (
+                crossing_id, destination, detected_at, direction, dwt,
+                first_seen_zone, country, gap_hours, last_seen_zone,
+                length_meters, mmsi, ship_category, ship_name, ship_type, transit_path
+            )
+            SELECT 
+                crossing_id, destination, detected_at, direction, dwt,
+                first_seen_zone, country, gap_hours, last_seen_zone,
+                length_meters, mmsi, ship_category, ship_name, ship_type, transit_path
+            FROM stg_crossings s
+            WHERE NOT EXISTS (
+                SELECT 1 FROM tgt_crossings t
+                WHERE t.crossing_id = s.crossing_id
+            )
+        """)
+        with engine.begin() as conn:
+            result = conn.execute(query)
+            logger.info(f"Inserted {result.rowcount} new rows to tgt_crossings")
+    except sa.exc.SQLAlchemyError as e:
+        logger.error(f"Failed to load target data: {e}")
+        raise
 
 def main():
+    engine = connect_to_database()
     df = fetch_crossings()
 
     logger.info("Loading data to staging table")
-    load_stg_crossings(df)
+    load_stg_crossings(df, engine)
 
     logger.info("Loading new records to target table")
+    load_target_crossings(engine)
 
     logger.info("Pipeline execution completed")
 
