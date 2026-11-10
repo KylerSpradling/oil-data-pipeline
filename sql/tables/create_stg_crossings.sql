@@ -10,7 +10,7 @@ CREATE TABLE dbo.stg_crossings (
     country  VARCHAR(50) NULL,
     gap_hours FLOAT NULL,
     last_seen_zone VARCHAR(MAX) NULL,
-    length FLOAT NULL,
+    length_meters FLOAT NULL,
     mmsi BIGINT NULL,
     ship_category VARCHAR(MAX) NULL,
     ship_name VARCHAR(MAX) NULL,
