@@ -25,7 +25,7 @@ def fetch_crossings() -> pd.DataFrame:
     try:
         response = requests.get(
             f"{BASE_URL}/api/crossings",
-            params={"hours": 24},
+            params={"hours": 48},
             timeout=30,
         )
         response.raise_for_status()
