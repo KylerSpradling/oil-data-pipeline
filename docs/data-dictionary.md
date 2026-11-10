@@ -19,7 +19,7 @@ Legend — **Doc**: stated in provider docs. **Obs**: observed in samples (date)
 | last_seen_zone | text | ? | Zone after crossing | Obs | Same values |
 | gap_hours | decimal | ? | Hours between sightings? | Inf | 0.5–354 observed; large values seen on late-arriving and `outside` rows |
 | transit_path | text | ? | Side of strait | Doc/Obs | iran, oman, unidentified ("by path (Oman or Iran side)") |
-| mmsi | int | ? | Vessel ID | Inf | 6–8 digits observed; real MMSI is 9 digits → possibly masked/internal |
+| mmsi | int | ? | Vessel ID | Inf | Never 9 digits (real MMSI is always 9); appears to match MarineTraffic ship ID |
 | ship_name | text | ? | Vessel name | Obs | Can be numeric (e.g. "25399") |
 | ship_type | int | ? | Coarse type code | Inf | 2 fishing, 3 special/tug, 7 cargo, 8 tanker (roughly AIS groups) |
 | ship_category | text | ? | Type label | Obs | e.g. Oil/Chemical Tanker, Bulk Carrier, Landing Craft |
