@@ -13,11 +13,30 @@ config = dotenv_values(ROOT_DIR / ".env")
 
 BASE_URL: str = "https://hormuz.data-tracking.net"
 
+COLS_TO_KEEP = [
+    "crossing_id", "destination", "detected_at", "direction", "dwt",
+    "first_seen_zone", "country", "gap_hours", "last_seen_zone",
+    "length_meters", "mmsi", "ship_category", "ship_name", "ship_type", "transit_path"
+]
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
+
+def connect_to_database() -> sa.engine.Engine:
+    '''Create a connection to the SQL Server database.'''
+    conn_str = (
+        "Driver={ODBC Driver 18 for SQL Server};"
+        f"Server={config['DB_SERVER']};"
+        f"Database={config['DB_NAME']};"
+        f"UID={config['DB_USER']};"
+        f"PWD={config['DB_PASSWORD']};"
+        "TrustServerCertificate=yes;"
+    )
+    return sa.create_engine(f"mssql+pyodbc:///?odbc_connect={quote_plus(conn_str)}")
 
 
 def fetch_crossings() -> pd.DataFrame:
@@ -36,44 +55,27 @@ def fetch_crossings() -> pd.DataFrame:
         logger.error(f"Failed to fetch crossings data: {e}")
         raise
 
+
 def transform_crossings(df: pd.DataFrame) -> pd.DataFrame:
     '''Clean and transform crossings data.'''
     df = df.copy()
 
-    # Convert datetime
     if 'detected_at' in df.columns:
         df['detected_at'] = pd.to_datetime(df['detected_at'], utc=True)
 
-    # Rename columns
     df = df.rename(columns={
         'flag': 'country',
         'length': 'length_meters'
         })
 
-    # Format zone values
-    if 'first_seen_zone' in df.columns:
-        df['first_seen_zone'] = df['first_seen_zone'].str.replace('_', ' ').str.title()
-    if 'last_seen_zone' in df.columns:
-        df['last_seen_zone'] = df['last_seen_zone'].str.replace('_', ' ').str.title()
-    if 'transit_path' in df.columns:
-        df['transit_path'] = df['transit_path'].str.title()
-    if 'destination' in df.columns:
-        df['destination'] = df['destination'].replace(['0', 'CLASS B'], None)
+    df = df[COLS_TO_KEEP].copy()
+
+    df['first_seen_zone'] = df['first_seen_zone'].str.replace('_', ' ').str.title()
+    df['last_seen_zone'] = df['last_seen_zone'].str.replace('_', ' ').str.title()
+    df['transit_path'] = df['transit_path'].str.title()
+    df['destination'] = df['destination'].replace(['0', 'CLASS B'], None)
 
     return df
-
-
-def connect_to_database() -> sa.engine.Engine:
-    '''Create a connection to the SQL Server database.'''
-    conn_str = (
-        "Driver={ODBC Driver 18 for SQL Server};"
-        f"Server={config['DB_SERVER']};"
-        f"Database={config['DB_NAME']};"
-        f"UID={config['DB_USER']};"
-        f"PWD={config['DB_PASSWORD']};"
-        "TrustServerCertificate=yes;"
-    )
-    return sa.create_engine(f"mssql+pyodbc:///?odbc_connect={quote_plus(conn_str)}")
 
 
 def load_stg_crossings(df: pd.DataFrame, engine: sa.engine.Engine) -> None:
@@ -86,6 +88,7 @@ def load_stg_crossings(df: pd.DataFrame, engine: sa.engine.Engine) -> None:
     except sa.exc.SQLAlchemyError as e:
         logger.error(f"Failed to load staging data: {e}")
         raise
+
     
 def load_target_crossings(engine: sa.engine.Engine) -> None:
     '''Insert new records from staging to target table.'''
