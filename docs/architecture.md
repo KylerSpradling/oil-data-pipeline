@@ -1,7 +1,7 @@
 # Architecture and infrastructure
 
 ## Verified/current (from project conversations)
-- Home server: Dell XPS 15 9510, Windows 11, ~32 GB RAM and ~1 TB storage as previously described; the laptop's built-in display is unusable but it operates with an external display.
+- Home server: Dell XPS 15 9510, Windows 11, ~32 GB RAM and ~512 GB storage as previously described; the laptop's built-in display is unusable but it operates with an external display.
 - Microsoft SQL Server is installed on the XPS and accessible remotely from both the MacBook and Windows desktop.
 - A remote connection to TCP port 1433 was successfully tested using the XPS's Tailscale IPv4 address; Mac VS Code can connect to SQL Server.
 - SQL Server connectivity while Windows is at its sign-in screen was tested. This verifies SQL connectivity; it does **not** by itself prove future scheduled Python jobs will run unattended.
@@ -18,8 +18,8 @@ Hormuz API + EIA API
  (manual initially; later runs on XPS)
         |
  Microsoft SQL Server on XPS
-    raw source data
-    normalized / analytical data
+    staging → normalized / analytical data
+    (no raw layer, by decision)
         |
   one daily analytical dataset
         |
@@ -40,7 +40,7 @@ API (hormuz.data-tracking.net)
         │
         ▼
 ┌───────────────────┐
-│  stg_crossings    │  ← Truncate & reload daily
+│  stg_crossings    │  ← Truncate & reload each run
 │  (staging table)  │
 └─────────┬─────────┘
           │
@@ -53,16 +53,18 @@ API (hormuz.data-tracking.net)
 
 ### Staging table (`stg_crossings`)
 
-- **Pattern**: Truncate and reload daily
+- **Pattern**: Truncate and reload each run
 - **Method**: Uses `TRUNCATE TABLE` + `INSERT` (not `if_exists="replace"`) to preserve table schema with `load_date` default
-- **Purpose**: Holds the latest 24 hours of transformed data from the API
-- **load_date column**: Included for verification that daily loads are running correctly
+- **Purpose**: Holds the most recent API pull (`hours=48`), transformed
+- **load_date column**: Included for verification that loads are running correctly
 - **Transformations applied in Python before loading**:
-  - Rename `flag` → `country`
+  - Convert `detected_at` to UTC datetime
+  - Rename `flag` → `country`, `length` → `length_meters`
+  - Keep only the columns in `COLS_TO_KEEP` (matches the staging DDL); any new API fields are dropped
   - Format `first_seen_zone`: replace underscores with spaces, title case
   - Format `last_seen_zone`: replace underscores with spaces, title case
   - Format `transit_path`: title case
-  - Convert `detected_at` to UTC datetime
+  - `destination`: `'0'` and `'CLASS B'` → NULL
 
 ### Target table (`tgt_crossings`)
 
@@ -72,7 +74,7 @@ API (hormuz.data-tracking.net)
 - **Insert logic**: Only inserts records where `crossing_id` does not already exist
 - **load_date column**: Included for auditing when records were loaded
 
-### Why ELT?
+### Why transform in Python before loading?
 
 - Transformations are lightweight (renames, formatting)
 - Python handles transforms before staging load
@@ -83,9 +85,9 @@ See `decisions.md` for full decision log and schema details in `sql/tables/`.
 
 ### Pipeline execution
 
-The pipeline runs daily via `load_stg_crossings.py`:
+The pipeline is currently run manually via `python src/load_crossings.py` (no scheduler yet):
 
-1. **Fetch**: GET `/api/crossings?hours=24` from API
+1. **Fetch**: GET `/api/crossings?hours=48` from API
 2. **Transform**: Apply column renames and formatting
 3. **Load Staging**: Truncate and reload `stg_crossings` (load_date auto-populated)
 4. **Load Target**: Insert new records to `tgt_crossings` (where `crossing_id` not exists)
@@ -95,9 +97,9 @@ The pipeline runs daily via `load_stg_crossings.py`:
 Database credentials stored in `.env`:
 
 ```
-DB_SERVER=xps-server,1433
+DB_SERVER=<server-host>,1433
 DB_NAME=OilAnalytics
-DB_USER=etl_admin
+DB_USER=<sql-login>
 DB_PASSWORD=<password>
 ```
 
@@ -108,24 +110,7 @@ DB_PASSWORD=<password>
 - OpenSSL (macOS requires `DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib`)
 
 ## Deployment — later phase
-The original minimal workflow: GitHub as source of truth; work on Mac/desktop; clone the repo onto XPS; manually approve/deploy with `git pull --ff-only origin main` when ready. A task scheduler and configuration are added only after manual ETL works. CI/CD and release automation are deliberately deferred.
-
-### Future CI/CD Deployment Strategy
-
-The long-term objective is to use GitHub Actions to automate testing and deployment of Python ETL code to the XPS server.
-
-**Proposed workflow:**
-
-1. Develop code on the MacBook or Windows desktop using feature branches.
-2. Open a pull request into `main`.
-3. GitHub Actions runs automated tests and validation checks.
-4. After merging into `main`, an approved deployment workflow updates the code on XPS-SERVER.
-5. Windows Task Scheduler executes the deployed scripts on their configured schedules.
-6. Pipeline logs and execution results are retained for monitoring and troubleshooting.
-
-**Deployment consideration:** Because the XPS is a private home server, evaluate a self-hosted GitHub Actions runner or another secure deployment mechanism. Do not expose SQL Server or remote management ports publicly.
-
-**Implementation timing:** Phase 3, after the first manually executed Python-to-SQL pipeline is functioning and validated.
+Not built yet. Planned deployment workflow and future CI/CD notes are in `roadmap.md` (Phase 3).
 
 ## Security and operational guardrails
 - No direct public exposure of SQL Server/port 1433. Use the tested private access method and restrict firewall access.
