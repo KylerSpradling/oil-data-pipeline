@@ -16,7 +16,7 @@ BASE_URL: str = "https://hormuz.data-tracking.net"
 COLS_TO_KEEP: list[str] = [
     "crossing_id", "destination", "detected_at", "direction", "dwt",
     "first_seen_zone", "country", "gap_hours", "last_seen_zone",
-    "length_meters", "mmsi", "ship_category", "ship_name", "ship_type", "transit_path"
+    "length_meters", "mmsi", "ais_mmsi" ,"ship_category", "ship_name", "ship_type", "transit_path"
 ]
 
 logging.basicConfig(
@@ -109,6 +109,17 @@ def validate_stg_crossings(engine: sa.engine.Engine, expected_rows: int) -> None
         raise
 
 
+def count_staged(engine: sa.engine.Engine) -> int:
+    try:
+        with engine.begin() as conn:
+            result = conn.execute(text("SELECT COUNT(DISTINCT crossing_id) FROM stg_crossings"))
+            staged_count = result.scalar()
+    except sa.exc.SQLAlchemyError as e:
+        logger.error(f"Failed to count existing staging rows: {e}")
+        raise
+    return staged_count
+
+
 def count_existing_tgt(engine: sa.engine.Engine) -> int:
     '''Count staged crossings that already exist in the target. Must run before the target load.'''
     try:
@@ -126,6 +137,7 @@ def count_existing_tgt(engine: sa.engine.Engine) -> int:
         logger.info(f"{existing_rows} staged crossings already in tgt_crossings")
     except sa.exc.SQLAlchemyError as e:
         logger.error(f"Failed to count existing target rows: {e}")
+        raise
     return existing_rows
 
     
@@ -134,12 +146,12 @@ def load_target_crossings(engine: sa.engine.Engine) -> int:
     try:
         query = text("""
             INSERT INTO tgt_crossings (
-                crossing_id, destination, detected_at, direction, dwt,
+                ais_mmsi, crossing_id, destination, detected_at, direction, dwt,
                 first_seen_zone, country, gap_hours, last_seen_zone,
                 length_meters, mmsi, ship_category, ship_name, ship_type, transit_path
             )
             SELECT 
-                crossing_id, destination, detected_at, direction, dwt,
+                ais_mmsi, crossing_id, destination, detected_at, direction, dwt,
                 first_seen_zone, country, gap_hours, last_seen_zone,
                 length_meters, mmsi, ship_category, ship_name, ship_type, transit_path
             FROM stg_crossings s
@@ -164,8 +176,20 @@ def main() -> None:
     load_stg_crossings(df, engine)
     validate_stg_crossings(engine, expected_rows=len(df))
 
+    staged_n = count_staged(engine)
     existing_n = count_existing_tgt(engine)
     inserted_n = load_target_crossings(engine)
+
+    if existing_n + inserted_n != staged_n:
+        logger.warning(
+            f"Target reconciliation check FAILED: existing {existing_n} + "
+            f"inserted {inserted_n} != staged {staged_n}"
+        )
+    else:
+        logger.info(
+            f"Target reconciliation check passed: existing {existing_n} + "
+            f"inserted {inserted_n} = staged {staged_n}"
+        )        
     
     logger.info("Pipeline execution completed")
 
