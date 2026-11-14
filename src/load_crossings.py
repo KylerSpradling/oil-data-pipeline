@@ -38,6 +38,7 @@ def connect_to_database() -> sa.engine.Engine:
     )
     return sa.create_engine(f"mssql+pyodbc:///?odbc_connect={quote_plus(conn_str)}")
 
+
 #!TO DO: implement retry logic
 def fetch_crossings() -> pd.DataFrame:
     '''Fetch and transform crossings data from the API.'''
@@ -107,8 +108,28 @@ def validate_stg_crossings(engine: sa.engine.Engine, expected_rows: int) -> None
         logger.error(f"Failed to validate staging data: {e}")
         raise
 
+
+def count_existing_tgt(engine: sa.engine.Engine) -> int:
+    '''Count staged crossings that already exist in the target. Must run before the target load.'''
+    try:
+        with engine.begin() as conn:
+            result = conn.execute(text("""
+                SELECT COUNT(DISTINCT s.crossing_id)
+                FROM stg_crossings s
+                WHERE EXISTS (
+                    SELECT 1
+                    FROM tgt_crossings t
+                    WHERE s.crossing_id = t.crossing_id
+                )"""
+            ))
+            existing_rows = result.scalar()
+        logger.info(f"{existing_rows} staged crossings already in tgt_crossings")
+    except sa.exc.SQLAlchemyError as e:
+        logger.error(f"Failed to count existing target rows: {e}")
+    return existing_rows
+
     
-def load_target_crossings(engine: sa.engine.Engine) -> None:
+def load_target_crossings(engine: sa.engine.Engine) -> int:
     '''Insert new records from staging to target table.'''
     try:
         query = text("""
@@ -130,6 +151,7 @@ def load_target_crossings(engine: sa.engine.Engine) -> None:
         with engine.begin() as conn:
             result = conn.execute(query)
             logger.info(f"Inserted {result.rowcount} new rows to tgt_crossings")
+        return result.rowcount
     except sa.exc.SQLAlchemyError as e:
         logger.error(f"Failed to load target data: {e}")
         raise
@@ -139,15 +161,12 @@ def main() -> None:
     engine = connect_to_database()
     df = fetch_crossings()
 
-    logger.info("Loading data to staging table")
     load_stg_crossings(df, engine)
-
-    logger.info("Validating staging table")
     validate_stg_crossings(engine, expected_rows=len(df))
 
-    logger.info("Loading new records to target table")
-    load_target_crossings(engine)
-
+    existing_n = count_existing_tgt(engine)
+    inserted_n = load_target_crossings(engine)
+    
     logger.info("Pipeline execution completed")
 
 
