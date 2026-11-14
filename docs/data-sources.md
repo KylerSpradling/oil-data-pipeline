@@ -74,11 +74,9 @@ Sources: provider docs at `/api-docs` and `/llms.txt` (**Doc**), and one sample 
 - History older than 720 hours can't be re-pulled from the source.
 - Incremental loads cannot rely on "max detected_at" or "max crossing_id" alone.
 - Back-to-back `hours=24` pulls with append would only work if every run were perfectly timed and the filter assumption held; failures/drift cause gaps, reruns cause duplicates.
-- Proposed pattern: overlapping look-back window (e.g. 72h) + `MERGE` on `crossing_id`. See `decisions.md`.
+- Originally proposed: overlapping look-back window (e.g. 72h) + `MERGE` on `crossing_id`. Current prototype instead pulls `hours=48` and inserts only new `crossing_id`s. See `decisions.md`.
 - Daily totals for recent days may rise as late records arrive.
 
 **Open questions**
-- How late do records arrive in practice (distribution of record arrival vs `detected_at`)? → answer with the pull log, see `next-steps.md`.
 - Do existing `crossing_id` values change between pulls?
-- Are blanks in JSON `null`, `""`, or missing keys?
 - Meaning of `outside` zone and `gap_hours`.
