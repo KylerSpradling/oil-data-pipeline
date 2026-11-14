@@ -6,11 +6,13 @@ Before making architectural changes or proposing a next milestone, read `README.
 ## Mission
 Build an educational, production-style personal ETL system for oil and maritime data on an existing on-premises Windows/SQL Server machine. The primary objective is data-engineering practice; dashboards are secondary. Initial coverage is Strait of Hormuz vessel crossings and estimated flows plus EIA daily Brent/WTI spot prices. Future oil/energy sources are possible, but not in V1.
 
-## Current state (2026-11-07)
+## Current state (2026-11-14)
 - Dell XPS 15 9510 running Windows 11 is the home server; SQL Server is installed and remotely reachable.
 - MacBook and Windows desktop are development workstations. Remote SQL access has been tested, including while the XPS is sitting at its Windows sign-in screen.
-- No project database or tables have been created. Source API responses have not yet been explored in detail. No pipeline is deployed.
-- Repository name selected: `oil-data-pipeline`. Git may already have been initialized locally; inspect before running `git init` or changing branches.
+- Hormuz `/api/crossings` has been explored and profiled (`docs/data-sources.md`, `docs/data-dictionary.md`).
+- Database `OilAnalytics` exists with `dbo.stg_crossings` and `dbo.tgt_crossings` (DDL in `sql/tables/`).
+- `src/load_crossings.py` is a manually run prototype: fetch → transform → truncate/reload staging → insert new `crossing_id`s into target. No scheduler, retries, or validation yet. EIA pipeline not started. Nothing is deployed to the XPS.
+- Git repo `oil-data-pipeline` on `main` with a GitHub remote.
 
 ## Working style
 1. Give small, sequenced steps with clear reasons and acceptance criteria. Avoid overwhelming the developer with a full platform build at once.
