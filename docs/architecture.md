@@ -1,7 +1,7 @@
 # Architecture and infrastructure
 
 ## Verified/current (from project conversations)
-- Home server: Dell XPS 15 9510, Windows 11, ~32 GB RAM and ~512 GB storage as previously described; the laptop's built-in display is unusable but it operates with an external display.
+- Home server: Dell XPS 15 9510, Windows 11, ~32 GB RAM, 512 GB drive with roughly 200 GB free (approximate, not measured); the laptop's built-in display is unusable but it operates with an external display.
 - Microsoft SQL Server is installed on the XPS and accessible remotely from both the MacBook and Windows desktop.
 - A remote connection to TCP port 1433 was successfully tested using the XPS's Tailscale IPv4 address; Mac VS Code can connect to SQL Server.
 - SQL Server connectivity while Windows is at its sign-in screen was tested. This verifies SQL connectivity; it does **not** by itself prove future scheduled Python jobs will run unattended.
@@ -79,7 +79,7 @@ API (hormuz.data-tracking.net)
 - Transformations are lightweight (renames, formatting)
 - Python handles transforms before staging load
 - SQL Server handles deduplication during target load
-- Storage constraint (~200GB) favors this approach over raw staging + views
+- Limited free disk (~200 GB free on the 512 GB XPS drive) favors storing transformed data only, not raw staging + views
 
 See `decisions.md` for full decision log and schema details in `sql/tables/`.
 
