@@ -17,7 +17,7 @@ Dates are conversational milestones, not necessarily implementation dates. `Deci
 | 2026-11-07 | Proposed | Store timestamps as UTC in `datetime2(6)` with a `_utc` column suffix; never convert to local time in storage. |
 | 2026-11-07 | Decided | `destination` cleaning: `'0'` and `'CLASS B'` → NULL in the Python transform. Keep `FOR ORDER` as a meaningful value. (Blank values were initially listed but don't occur in the data; updated 2026-11-14.) |
 | 2026-11-09 | Decided | Database name: `OilAnalytics`. Created on XPS SQL Server. |
-| 2026-11-09 | Decided | ELT approach: Python handles lightweight transforms before loading; SQL Server handles deduplication during target load. Storage constraint (~200GB) favors this over raw staging + views. |
+| 2026-11-09 | Decided | ETL approach: Python handles lightweight transforms before loading; SQL Server handles deduplication during target load. Storage constraint (~200GB) favors this over raw staging + views. |
 | 2026-11-09 | Decided | Staging pattern: `TRUNCATE TABLE` + `INSERT` (not pandas `if_exists="replace"`) to preserve table schema with `load_date DEFAULT GETDATE()`. |
 | 2026-11-09 | Decided | Target pattern: Append-only with deduplication by `crossing_id`. Insert only where `crossing_id` does not already exist. |
 | 2026-11-09 | Decided | Column rename: `flag` → `country` in Python transform before loading. More descriptive field name. |
