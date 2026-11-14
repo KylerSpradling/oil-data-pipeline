@@ -13,7 +13,7 @@ config = dotenv_values(ROOT_DIR / ".env")
 
 BASE_URL: str = "https://hormuz.data-tracking.net"
 
-COLS_TO_KEEP = [
+COLS_TO_KEEP: list[str] = [
     "crossing_id", "destination", "detected_at", "direction", "dwt",
     "first_seen_zone", "country", "gap_hours", "last_seen_zone",
     "length_meters", "mmsi", "ship_category", "ship_name", "ship_type", "transit_path"
