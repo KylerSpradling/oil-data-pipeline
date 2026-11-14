@@ -34,12 +34,6 @@ Dates are conversational milestones, not necessarily implementation dates. `Deci
 
 
 ## Open decisions — do not silently assume
-- ~~Final SQL database name~~ → Resolved: `OilAnalytics`
-- ~~SQL schema names/layers~~ → Resolved: Using `stg_crossings` and `tgt_crossings` tables in `dbo` schema. No raw layer (2026-11-14).
-- ~~Main maritime grain~~ → Resolved: Individual crossing events, daily load cadence.
-- ~~Source identifiers, update/late-arrival rules~~ → Resolved: `crossing_id` as natural key, dedupe on insert.
-- ~~Python environment/dependency management~~ → Resolved: `python-dotenv`, `sqlalchemy`, `pyodbc`.
-- ~~Where transformations live~~ → Resolved: Python (before load to staging).
 - XPS scheduler account, logging paths, and alert channel.
 - Public/private repository status and release strategy (private was recommended, not verified).
 
@@ -49,7 +43,7 @@ Kept for history. The decision that replaced each one is in the main table.
 | Date | Decision | Replaced by |
 |---|---|---|
 | 2026-11-07 | Incremental loading: overlapping look-back window (start at 72h) + `MERGE` on `crossing_id`. Reason: `hours` doesn't filter on `detected_at`, records arrive ≥44h late, append can't tolerate failed/late runs or reruns. | 2026-11-09 insert-where-not-exists on `crossing_id`; 2026-11-14 `hours=48` window. |
-| 2026-11-07 | Prototype with stg + tgt and keep an append-only raw/pull log (source can't be re-pulled beyond 720h; provider corrections overwrite history). | 2026-11-09: stg + tgt adopted; no raw layer for now. |
+| 2026-11-07 | Prototype with stg + tgt and keep an append-only raw/pull log (source can't be re-pulled beyond 720h; provider corrections overwrite history). | 2026-11-09: stg + tgt adopted; 2026-11-14: no raw layer. |
 | 2026-11-07 | Next step: append-only pull-log table loaded manually for several days to measure arrival delays and record changes. | 2026-11-09: went straight to stg + tgt. |
 | 2026-11-09 | API window: 24 hours for daily runs. | 2026-11-14 `hours=48` window. |
 
