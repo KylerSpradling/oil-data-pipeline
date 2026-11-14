@@ -1,39 +1,53 @@
+import logging
+from logging.handlers import TimedRotatingFileHandler
+from pathlib import Path
+from urllib.parse import quote_plus
+
 import pandas as pd
 import requests
-from pathlib import Path
 import sqlalchemy as sa
-from sqlalchemy import text
-from urllib.parse import quote_plus
 from dotenv import dotenv_values
-import logging
+from sqlalchemy import text
 
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
-
-config = dotenv_values(ROOT_DIR / ".env")
+CONFIG: dict[str, str] = dotenv_values(ROOT_DIR / ".env")
+LOG_DIR: Path = ROOT_DIR / "logs"
+LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 BASE_URL: str = "https://hormuz.data-tracking.net"
-
 COLS_TO_KEEP: list[str] = [
     "crossing_id", "destination", "detected_at", "direction", "dwt",
     "first_seen_zone", "country", "gap_hours", "last_seen_zone",
     "length_meters", "mmsi", "ais_mmsi" ,"ship_category", "ship_name", "ship_type", "transit_path"
 ]
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
-)
+LOG_FORMAT = "%(asctime)s - %(levelname)s - %(message)s"
+
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+file_handler = TimedRotatingFileHandler(
+    LOG_DIR / "etl_crossings.log",
+    when="midnight",
+    backupCount=14
+)
+file_handler.setFormatter(logging.Formatter(LOG_FORMAT))
+
+console_handler = logging.StreamHandler()
+console_handler.setFormatter(logging.Formatter(LOG_FORMAT))
+
+logger.addHandler(file_handler)
+logger.addHandler(console_handler)
 
 
 def connect_to_database() -> sa.engine.Engine:
     '''Create a connection to the SQL Server database.'''
     conn_str = (
         "Driver={ODBC Driver 18 for SQL Server};"
-        f"Server={config['DB_SERVER']};"
-        f"Database={config['DB_NAME']};"
-        f"UID={config['DB_USER']};"
-        f"PWD={config['DB_PASSWORD']};"
+        f"Server={CONFIG['DB_SERVER']};"
+        f"Database={CONFIG['DB_NAME']};"
+        f"UID={CONFIG['DB_USER']};"
+        f"PWD={CONFIG['DB_PASSWORD']};"
         "TrustServerCertificate=yes;"
     )
     return sa.create_engine(f"mssql+pyodbc:///?odbc_connect={quote_plus(conn_str)}")
