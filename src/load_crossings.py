@@ -116,7 +116,7 @@ def load_target_crossings(engine: sa.engine.Engine) -> None:
         logger.error(f"Failed to load target data: {e}")
         raise
 
-def main():
+def main() -> None:
     engine = connect_to_database()
     df = fetch_crossings()
 
