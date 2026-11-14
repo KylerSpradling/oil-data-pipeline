@@ -38,7 +38,7 @@ def connect_to_database() -> sa.engine.Engine:
     )
     return sa.create_engine(f"mssql+pyodbc:///?odbc_connect={quote_plus(conn_str)}")
 
-
+#!TO DO: implement retry logic
 def fetch_crossings() -> pd.DataFrame:
     '''Fetch and transform crossings data from the API.'''
     try:
@@ -84,9 +84,27 @@ def load_stg_crossings(df: pd.DataFrame, engine: sa.engine.Engine) -> None:
         with engine.begin() as conn:
             conn.execute(text("TRUNCATE TABLE stg_crossings"))
         df.to_sql("stg_crossings", engine, if_exists="append", index=False)
-        logger.info(f"Loaded {len(df)} rows to stg_crossings")
+        logger.info(f"Sent {len(df)} rows to stg_crossings")
     except sa.exc.SQLAlchemyError as e:
         logger.error(f"Failed to load staging data: {e}")
+        raise
+
+
+def validate_stg_crossings(engine: sa.engine.Engine, expected_rows: int) -> None:
+    '''Validate that the staging table has been loaded correctly.'''
+    try:
+        with engine.begin() as conn:
+            result = conn.execute(text("SELECT COUNT(*) FROM stg_crossings"))
+            total_rows = result.scalar()
+            if total_rows != expected_rows:
+                logger.warning(
+                    f"Staging count check FAILED: expected {expected_rows} rows, "
+                    f"found {total_rows} in stg_crossings"
+                )
+            else:
+                logger.info(f"Staging count check passed: {total_rows} rows in stg_crossings")
+    except sa.exc.SQLAlchemyError as e:
+        logger.error(f"Failed to validate staging data: {e}")
         raise
 
     
@@ -116,12 +134,16 @@ def load_target_crossings(engine: sa.engine.Engine) -> None:
         logger.error(f"Failed to load target data: {e}")
         raise
 
+
 def main() -> None:
     engine = connect_to_database()
     df = fetch_crossings()
 
     logger.info("Loading data to staging table")
     load_stg_crossings(df, engine)
+
+    logger.info("Validating staging table")
+    validate_stg_crossings(engine, expected_rows=len(df))
 
     logger.info("Loading new records to target table")
     load_target_crossings(engine)
