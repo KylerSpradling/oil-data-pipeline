@@ -3,10 +3,7 @@
 Legend — **Doc**: stated in provider docs. **Obs**: observed in samples (date). **Inf**: inferred, unconfirmed. `?` = not yet known.
 
 ## Hormuz Ship Monitor — `GET /api/crossings`
-- Source: https://hormuz.data-tracking.net/api-docs and `/llms.txt`. No official field definitions are published.
-- License: CC BY 4.0, attribute hormuz.data-tracking.net (Doc).
-- Collection: AIS, polled every 30 min (Doc). History since March 2026 (Doc).
-- Window: `hours` max 720; larger values silently capped (Doc). No paging documented. `hours` does not filter on `detected_at` (Obs 2026-11-07).
+- Source: https://hormuz.data-tracking.net/api-docs and `/llms.txt`. No official field definitions are published. Provider facts and API behavior (license, polling, window cap, late arrivals) are in `data-sources.md`.
 - Grain: one row per detected strait crossing (Inf).
 - Sample basis: one `hours=24` pull, 16 rows, 2026-11-07.
 
@@ -25,14 +22,13 @@ Legend — **Doc**: stated in provider docs. **Obs**: observed in samples (date)
 | ship_category | text | ? | Type label | Obs | e.g. Oil/Chemical Tanker, Bulk Carrier, Landing Craft |
 | flag | char(2) | ? | Flag country code | Inf | KM, MH, IR, PA, … Renamed to `country` in staging/target tables. |
 | dwt | decimal | yes | Deadweight (tonnes?) | Inf | Blanks seen |
-| length | decimal | ? | Length (metres?) | Inf | |
-| destination | text | yes | AIS free-text destination | Obs | Dirty: blank, `0`, `CLASS B`, `FOR ORDER`, `U.A.E` / `AUH UAE`. Cleaning rule proposed in `decisions.md` |
+| length | decimal | ? | Length (metres?) | Inf | Renamed to `length_meters` in staging/target tables. |
+| destination | text | yes | AIS free-text destination | Obs | Dirty: `0`, `CLASS B`, `FOR ORDER`, `U.A.E` / `AUH UAE`. `0` and `CLASS B` → NULL in the transform (see `decisions.md`) |
 
 ### Zone note
 The provider documents two zone boxes (Doc, `/llms.txt`): Persian Gulf lat 23.5–30.24, lon 47.36–56.15; Gulf of Oman lat 22.4–26.09, lon 56.3–60.89. `outside` most likely means a position in neither box (Inf). The lon 56.15–56.3 gap is roughly the strait itself. Both sample `outside` rows had large `gap_hours` (99.5, 354). Crossing records contain no coordinates.
 
 ## Open questions
-- Is a blank in JSON `null`, `""`, or a missing key?
 - Can a `crossing_id`'s values change between pulls?
 - Confirm units for `dwt`, `length`, `gap_hours`.
 - Confirm meaning of `outside` (check `/api/ships` positions, or ask the provider).
