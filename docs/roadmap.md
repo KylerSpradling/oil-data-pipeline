@@ -21,7 +21,8 @@
 - [x] Choose database name and minimal SQL schema based on inspected data. (`OilAnalytics`, `dbo.stg_crossings` / `dbo.tgt_crossings`.)
 - [x] Create one SQL destination table with justified columns and uniqueness strategy. (`tgt_crossings`, dedupe on `crossing_id`.)
 - [x] Create manually run Python extraction/load script; pass config securely. (`src/load_crossings.py`, `.env`.)
-- [ ] Validate source and SQL counts/values, rerun behavior, and duplicate prevention.
+- [x] Validate source and SQL counts/values and rerun behavior.
+- [ ] Validate duplicate prevention.
 - [ ] Record commands to reproduce from a clean checkout.
 
 ## Phase 2C — Finish V1 ingestion logic

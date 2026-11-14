@@ -90,7 +90,9 @@ The pipeline is currently run manually via `python src/load_crossings.py` (no sc
 1. **Fetch**: GET `/api/crossings?hours=48` from API
 2. **Transform**: Apply column renames and formatting
 3. **Load Staging**: Truncate and reload `stg_crossings` (load_date auto-populated)
-4. **Load Target**: Insert new records to `tgt_crossings` (where `crossing_id` not exists)
+4. **Validate Staging** Confirm row count matches fetched records from API
+5. **Load Target**: Insert new records to `tgt_crossings` (where `crossing_id` not exists)
+6. **Reconcile Target**: Verify existing + inserted = staged distinct crossings
 
 ### Configuration
 
