@@ -1,6 +1,6 @@
 # Architecture decision log
 
-Dates are conversational milestones, not necessarily implementation dates. `Decided` means a planning direction; no software artifact is implied.
+Dates are when a decision was made, not necessarily when it was implemented. `Decided` means the direction is agreed; check `roadmap.md` or the code for whether it is built. `Proposed` means not yet agreed.
 
 | Date | Status | Decision / rationale |
 |---|---|---|
@@ -10,7 +10,7 @@ Dates are conversational milestones, not necessarily implementation dates. `Deci
 | 2026-11-07 | Verified | Remote SQL connectivity from both development computers, including server at Windows login; Mac's Tailscale IPv4 connection succeeded. |
 | 2026-11-07 | Decided | Explore source APIs before committing SQL tables or warehouse modeling. Avoid speculative schema. |
 | 2026-11-07 | Preferred | Repository name `oil-data-pipeline`, broadly oil-focused rather than Strait-only; GitHub centralizes code/docs across machines. |
-| 2026-11-07 | Preferred | Create repo and maintain Markdown context with `AGENTS.md`; keep existing planning PDFs as supplemental reference. |
+| 2026-11-07 | Preferred | Create repo and maintain Markdown context with `AGENTS.md`; keep the original planning guides (HTML, in `docs/reference/`) as supplemental reference. |
 | 2026-11-07 | Suggested | First exploratory endpoint `/api/crossings/daily?days=30`, but prior V1 guide prioritizes `/api/crossings?hours=24` for event-level ingestion. Explore and select intentionally. |
 | 2026-11-07 | Verified | Hormuz API reachable from Python; `/api/crossings?hours=24` returns a JSON list of crossing records. Findings in `data-sources.md` and `data-dictionary.md`. |
 | 2026-11-07 | Decided | Explore with JSON, not CSV. CSV loses types and can't distinguish null from blank. |
