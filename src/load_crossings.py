@@ -110,6 +110,7 @@ def validate_stg_crossings(engine: sa.engine.Engine, expected_rows: int) -> None
 
 
 def count_staged(engine: sa.engine.Engine) -> int:
+    '''Count distinct crossings in the staging table.'''
     try:
         with engine.begin() as conn:
             result = conn.execute(text("SELECT COUNT(DISTINCT crossing_id) FROM stg_crossings"))
