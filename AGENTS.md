@@ -1,4 +1,4 @@
-# Codex instructions — oil-data-pipeline
+# AI assistant instructions — oil-data-pipeline
 
 ## Read first
 Before making architectural changes or proposing a next milestone, read `README.md`, `docs/project-scope.md`, `docs/architecture.md`, `docs/decisions.md`, and `docs/roadmap.md`. Treat the V1 scope as a boundary; distinguish the **initial prototype** from the **complete V1 deliverable**.

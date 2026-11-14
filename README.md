@@ -8,7 +8,7 @@ A personal, on-premises data engineering project to learn how to design, ingest,
 Public maritime / EIA API → Python ETL (developed on MacBook or Windows desktop; eventually runs on XPS) → Microsoft SQL Server on Dell XPS 9510 → future analysis/visualization.
 
 ## Start here
-- [`AGENTS.md`](AGENTS.md): instructions for VS Code Codex.
+- [`AGENTS.md`](AGENTS.md): instructions for AI coding assistants (e.g. Claude Code, Codex).
 - [`docs/project-scope.md`](docs/project-scope.md): V1 scope and exclusions.
 - [`docs/architecture.md`](docs/architecture.md): actual setup vs proposed design.
 - [`docs/data-sources.md`](docs/data-sources.md): source endpoints and observed API behavior.
