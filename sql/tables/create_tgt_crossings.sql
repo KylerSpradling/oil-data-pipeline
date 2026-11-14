@@ -1,6 +1,7 @@
 USE OilAnalytics;
 
 CREATE TABLE dbo.tgt_crossings (
+    ais_mmsi VARCHAR(20) NULL,
     crossing_id BIGINT NULL,
     destination VARCHAR(MAX) NULL,
     detected_at DATETIME2 NULL,
