@@ -4,8 +4,8 @@ channels:
   - defaults
 
 dependendencies:
-  - python
-  - pandas
-  - requests
-  - sqlalchemy
-  - python-dotenv
+  - python=3.11.5
+  - pandas=2.0.3
+  - requests=2.31.0
+  - sqlalchemy=1.4.39
+  - python-dotenv=0.19.2
