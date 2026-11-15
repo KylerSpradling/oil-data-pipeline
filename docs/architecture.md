@@ -11,19 +11,12 @@
 A hostname-based Mac `nc` check to `xps-server:1433` timed out, while `nc -4` using the server's Tailscale IPv4 address succeeded. Prefer testing DNS/IPv4 resolution and Tailscale state before claiming SQL is offline. Do not commit the actual private address or credentials.
 
 ## Planned logical flow
-```text
-Hormuz API + EIA API
-        |
-     Python ETL
- (manual initially; later runs on XPS)
-        |
- Microsoft SQL Server on XPS
-    staging → normalized / analytical data
-    (no raw layer, by decision)
-        |
-  one daily analytical dataset
-        |
- optional dashboards, later
+```mermaid
+flowchart TB
+    A[Hormuz API + EIA API] --> B[Python ETL<br/>manual initially; later runs on XPS]
+    B --> C[Microsoft SQL Server on XPS<br/>staging → normalized / analytical data<br/>no raw layer, by decision]
+    C --> D[one daily analytical dataset]
+    D --> E[optional dashboards, later]
 ```
 
 ## Database design — confirmed 2026-11-09
@@ -31,24 +24,59 @@ Database name: `OilAnalytics` on XPS SQL Server.
 
 ### Data flow
 
+```mermaid
+flowchart TB
+    A["API (hormuz.data-tracking.net)"] --> B["Python ETL<br/>(fetch + transform)"]
+    B --> C["stg_crossings<br/>(staging table)"]
+    C --> D["tgt_crossings<br/>(target table)"]
+
+    C -.- C1["← Truncate & reload each run"]
+    D -.- D1["← Append new records only<br/>(dedupe by crossing_id)"]
 ```
-API (hormuz.data-tracking.net)
-        │
-        ▼
-   Python ETL
-   (fetch + transform)
-        │
-        ▼
-┌───────────────────┐
-│  stg_crossings    │  ← Truncate & reload each run
-│  (staging table)  │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│  tgt_crossings    │  ← Append new records only
-│  (target table)   │    (dedupe by crossing_id)
-└───────────────────┘
+
+### Schema
+
+```mermaid
+erDiagram
+    stg_crossings {
+        bigint crossing_id "natural key"
+        varchar ais_mmsi
+        bigint mmsi
+        varchar ship_name
+        varchar ship_category
+        bigint ship_type
+        varchar country
+        float length_meters
+        float dwt
+        datetime2 detected_at_utc
+        varchar direction
+        varchar first_seen_zone
+        varchar last_seen_zone
+        varchar transit_path
+        varchar destination
+        float gap_hours
+        datetime2 load_date "auto-populated"
+    }
+    tgt_crossings {
+        bigint crossing_id "natural key"
+        varchar ais_mmsi
+        bigint mmsi
+        varchar ship_name
+        varchar ship_category
+        bigint ship_type
+        varchar country
+        float length_meters
+        float dwt
+        datetime2 detected_at_utc
+        varchar direction
+        varchar first_seen_zone
+        varchar last_seen_zone
+        varchar transit_path
+        varchar destination
+        float gap_hours
+        datetime2 load_date "auto-populated"
+    }
+    stg_crossings ||--o{ tgt_crossings : "dedupe insert"
 ```
 
 ### Staging table (`stg_crossings`)
