@@ -4,7 +4,7 @@ Field definitions are in [data-dictionary.md](data-dictionary.md). Design decisi
 
 ## Hormuz Ship Monitor
 
-Base URL: `https://hormuz.data-tracking.net`
+API: [https://hormuz.data-tracking.net](https://hormuz.data-tracking.net/api-docs)
 
 | Endpoint | Contents | V1 Role |
 |----------|----------|---------|
@@ -58,5 +58,7 @@ The `hours` parameter filters on record creation time, not `detected_at`. Crossi
 - Meaning of `outside` zone and `gap_hours`
 
 ## EIA Market Prices
+
+API: [https://www.eia.gov/opendata/](https://www.eia.gov/opendata/)
 
 Daily Brent (`RBRTE`) and WTI (`RWTC`) series. API route and authentication pending live verification.
