@@ -63,6 +63,15 @@ PortWatch integration, baselines, lead/lag correlations, price reactions vs ship
 
 Only pursue these after V1 pipelines run reliably.
 
+## Docs restructure (when needed)
+
+When adding a 3rd+ data source, consider splitting `data-sources.md` and `data-dictionary.md` into per-source files:
+- `sources/hormuz.md` (API endpoints + field dictionary)
+- `sources/eia.md` (API endpoints + field dictionary)
+- etc.
+
+Keep it flat until the current files get unwieldy.
+
 ## Scope control rules
 
 1. Build V1 first: two batch sources, MSSQL, one daily view, scheduled execution
