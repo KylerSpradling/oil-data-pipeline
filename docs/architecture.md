@@ -58,7 +58,7 @@ API (hormuz.data-tracking.net)
 - **Purpose**: Holds the most recent API pull (`hours=48`), transformed
 - **load_date column**: Included for verification that loads are running correctly
 - **Transformations applied in Python before loading**:
-  - Convert `detected_at` to UTC datetime
+  - Convert `detected_at` to UTC datetime, rename to `detected_at_utc`
   - Rename `flag` → `country`, `length` → `length_meters`
   - Keep only the columns in `COLS_TO_KEEP` (matches the staging DDL); any new API fields are dropped
   - Format `first_seen_zone`: replace underscores with spaces, title case

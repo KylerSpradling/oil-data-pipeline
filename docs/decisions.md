@@ -14,7 +14,7 @@ Dates are when a decision was made, not necessarily when it was implemented. `De
 | 2026-11-07 | Suggested | First exploratory endpoint `/api/crossings/daily?days=30`, but prior V1 guide prioritizes `/api/crossings?hours=24` for event-level ingestion. Explore and select intentionally. |
 | 2026-11-07 | Verified | Hormuz API reachable from Python; `/api/crossings?hours=24` returns a JSON list of crossing records. Findings in `data-sources.md` and `data-dictionary.md`. |
 | 2026-11-07 | Decided | Explore with JSON, not CSV. CSV loses types and can't distinguish null from blank. |
-| 2026-11-07 | Proposed | Store timestamps as UTC in `datetime2(6)` with a `_utc` column suffix; never convert to local time in storage. |
+| 2026-11-07 | Decided | Store timestamps as UTC with a `_utc` column suffix; never convert to local time in storage. API field `detected_at` → `detected_at_utc` in staging/target. |
 | 2026-11-07 | Decided | `destination` cleaning: `'0'` and `'CLASS B'` → NULL in the Python transform. Keep `FOR ORDER` as a meaningful value. (Blank values were initially listed but don't occur in the data; updated 2026-11-14.) |
 | 2026-11-09 | Decided | Database name: `OilAnalytics`. Created on XPS SQL Server. |
 | 2026-11-09 | Decided | ETL approach: Python handles lightweight transforms before loading; SQL Server handles deduplication during target load. Limited free disk (~200 GB free on the 512 GB XPS drive) favors this over raw staging + views. |

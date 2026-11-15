@@ -10,7 +10,7 @@ Legend — **Doc**: stated in provider docs. **Obs**: observed in samples (date)
 | Field | Type (obs) | Nullable | Meaning | Basis | Notes |
 |---|---|---|---|---|---|
 | crossing_id | int | no | Source crossing ID | Inf | Candidate key; not ordered by time |
-| detected_at | ISO-8601 UTC, microseconds | no | Detection time | Inf | Clusters on :01/:31 → likely poll time. Can be ≥44h earlier than when the record appears in the API |
+| detected_at | ISO-8601 UTC, microseconds | no | Detection time | Inf | Clusters on :01/:31 → likely poll time. Can be ≥44h earlier than when the record appears in the API. Renamed to `detected_at_utc` in staging/target tables. |
 | direction | text | ? | inbound / outbound | Obs | inbound = gulf_of_oman → persian_gulf |
 | first_seen_zone | text | ? | Zone before crossing | Obs | persian_gulf, gulf_of_oman, outside. See zone note below |
 | last_seen_zone | text | ? | Zone after crossing | Obs | Same values |
