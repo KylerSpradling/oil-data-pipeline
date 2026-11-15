@@ -17,5 +17,5 @@ CREATE TABLE dbo.stg_crossings (
     ship_name VARCHAR(MAX) NULL,
     ship_type BIGINT NULL,
     transit_path VARCHAR(MAX) NULL,
-    load_date DATETIME2 NOT NULL DEFAULT GETDATE()
+    load_date DATETIME2(0) NOT NULL DEFAULT GETDATE()
 );
