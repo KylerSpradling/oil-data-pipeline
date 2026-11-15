@@ -13,15 +13,18 @@ flowchart LR
 
 ## Documentation
 
-| Doc | Purpose |
-|-----|---------|
-| [AGENTS.md](AGENTS.md) | AI assistant instructions |
-| [docs/architecture.md](docs/architecture.md) | Infrastructure and schema |
-| [docs/roadmap.md](docs/roadmap.md) | Progress and phases |
-| [docs/project-scope.md](docs/project-scope.md) | V1 scope and boundaries |
-| [docs/data-sources.md](docs/data-sources.md) | API endpoints and behavior |
-| [docs/data-dictionary.md](docs/data-dictionary.md) | Field definitions |
-| [docs/decisions.md](docs/decisions.md) | Decision log |
+**Reading order:**
+
+1. [project-scope.md](docs/project-scope.md) - What are we building? What's in/out?
+2. [architecture.md](docs/architecture.md) - How does it work? System design.
+3. [data-sources.md](docs/data-sources.md) - What APIs are we using?
+4. [data-dictionary.md](docs/data-dictionary.md) - What do the fields mean?
+5. [roadmap.md](docs/roadmap.md) - What's done? What's next?
+6. [decisions.md](docs/decisions.md) - Reference as needed (why did we do X?)
+7. [backlog.md](docs/backlog.md) - Future stuff, skim if curious
+8. [notes.md](docs/notes.md) - Scratchpad
+
+See also: [AGENTS.md](AGENTS.md) for AI assistant instructions.
 
 ## Running the pipeline
 
