@@ -4,7 +4,7 @@ CREATE TABLE dbo.tgt_crossings (
     ais_mmsi VARCHAR(20) NULL,
     crossing_id BIGINT NULL,
     destination VARCHAR(MAX) NULL,
-    detected_at DATETIME2 NULL,
+    detected_at_utc DATETIME2 NULL,
     direction VARCHAR(MAX) NULL,
     dwt FLOAT NULL,
     first_seen_zone VARCHAR(MAX) NULL,

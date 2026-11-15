@@ -16,7 +16,7 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 BASE_URL: str = "https://hormuz.data-tracking.net"
 COLS_TO_KEEP: list[str] = [
-    "crossing_id", "destination", "detected_at", "direction", "dwt",
+    "crossing_id", "destination", "detected_at_utc", "direction", "dwt",
     "first_seen_zone", "country", "gap_hours", "last_seen_zone",
     "length_meters", "mmsi", "ais_mmsi" ,"ship_category", "ship_name", 
     "ship_type", "transit_path"
@@ -81,7 +81,8 @@ def transform_crossings(df: pd.DataFrame) -> pd.DataFrame:
 
     df = df.rename(columns={
         'flag': 'country',
-        'length': 'length_meters'
+        'length': 'length_meters',
+        'detected_at': 'detected_at_utc'
         })
 
     df = df[COLS_TO_KEEP].copy()
