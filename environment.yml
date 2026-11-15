@@ -1,0 +1,11 @@
+name: oil-data-pipeline
+channels:
+  - conda-forge
+  - defaults
+
+dependendencies:
+  - python
+  - pandas
+  - requests
+  - sqlalchemy
+  - python-dotenv
