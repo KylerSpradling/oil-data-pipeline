@@ -1,6 +1,6 @@
-# Architecture decision log
+# Decision log
 
-Dates are when a decision was made, not necessarily when it was implemented. `Decided` means the direction is agreed; check `roadmap.md` or the code for whether it is built. `Proposed` means not yet agreed.
+Status: Decided = agreed, Verified = tested, Proposed = not yet agreed. Check roadmap.md for implementation status.
 
 | Date | Status | Decision / rationale |
 |---|---|---|
@@ -47,5 +47,3 @@ Kept for history. The decision that replaced each one is in the main table.
 | 2026-11-07 | Next step: append-only pull-log table loaded manually for several days to measure arrival delays and record changes. | 2026-11-09: went straight to stg + tgt. |
 | 2026-11-09 | API window: 24 hours for daily runs. | 2026-11-14 `hours=48` window. |
 
-## Template for future decisions
-`YYYY-MM-DD — [Decided/Proposed] — Problem; options; chosen approach; reasons; consequences.`
