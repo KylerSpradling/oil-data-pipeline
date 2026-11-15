@@ -32,7 +32,7 @@
 - [ ] Add focused tests, source and database validations.
 
 ## Phase 3 — XPS deployment and automation
-- [ ] Set up a venv + `requirements.txt` (exploration currently runs under Anaconda).
+- [x] Set up a venv + `requirements.txt` (exploration currently runs under Anaconda).
 - [ ] Deploy via controlled Git pull onto XPS.
 - [ ] Configure unattended Python environment and Windows Task Scheduler.
 - [ ] Add retry logic, structured logs, run outcomes, and safe recovery.
