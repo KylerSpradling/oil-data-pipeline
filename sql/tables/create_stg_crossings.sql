@@ -1,7 +1,7 @@
 USE OilAnalytics;
 
 CREATE TABLE dbo.stg_crossings (
-    ais_mmsi VARCHAR(20) NULL,
+    mmsi VARCHAR(20) NULL,
     crossing_id BIGINT NULL,
     destination VARCHAR(MAX) NULL,
     detected_at_utc DATETIME2 NULL,
@@ -12,7 +12,7 @@ CREATE TABLE dbo.stg_crossings (
     gap_hours FLOAT NULL,
     last_seen_zone VARCHAR(MAX) NULL,
     length_meters FLOAT NULL,
-    mmsi BIGINT NULL,
+    hsm_ship_id BIGINT NULL,
     ship_category VARCHAR(MAX) NULL,
     ship_name VARCHAR(MAX) NULL,
     ship_type BIGINT NULL,
