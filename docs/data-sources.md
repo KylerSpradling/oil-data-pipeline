@@ -4,7 +4,8 @@ Field definitions are in [data-dictionary.md](data-dictionary.md). Design decisi
 
 ## Hormuz Ship Monitor
 
-API: [https://hormuz.data-tracking.net](https://hormuz.data-tracking.net/api-docs)
+API: [https://hormuz.data-tracking.net](https://hormuz.data-tracking.net/api-docs)\
+About & Methodology: [https://hormuz.data-tracking.net/about](https://hormuz.data-tracking.net/about)
 
 | Endpoint | Contents | V1 Role |
 |----------|----------|---------|
