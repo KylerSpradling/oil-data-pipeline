@@ -163,14 +163,14 @@ def load_target_crossings(engine: sa.engine.Engine) -> int:
     try:
         query = text("""
             INSERT INTO tgt_crossings (
-                ais_mmsi, crossing_id, destination, detected_at_utc, direction, dwt,
+                mmsi, crossing_id, destination, detected_at_utc, direction, dwt,
                 first_seen_zone, country, gap_hours, last_seen_zone,
-                length_meters, mmsi, ship_category, ship_name, ship_type, transit_path
+                length_meters, hsm_ship_id, ship_category, ship_name, ship_type, transit_path
             )
             SELECT
-                ais_mmsi, crossing_id, destination, detected_at_utc, direction, dwt,
+                ais_mmsi AS mmsi, crossing_id, destination, detected_at_utc, direction, dwt,
                 first_seen_zone, country, gap_hours, last_seen_zone,
-                length_meters, mmsi, ship_category, ship_name, ship_type, transit_path
+                length_meters, mmsi AS hsm_ship_id, ship_category, ship_name, ship_type, transit_path
             FROM stg_crossings s
             WHERE NOT EXISTS (
                 SELECT 1 FROM tgt_crossings t
