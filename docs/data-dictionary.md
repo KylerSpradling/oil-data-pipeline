@@ -16,7 +16,7 @@ Grain: one row per detected strait crossing. Sample: 16 rows, 2026-11-07.
 | gap_hours | decimal | ? | Hours between sightings? | Inf | 0.5–354 observed |
 | transit_path | text | ? | Side of strait | Doc/Obs | iran, oman, unidentified |
 | mmsi | int | no (Obs) | Internal ship ID | Doc | Not a real MMSI; matches MarineTraffic ship ID (Obs). Renamed to `hsm_ship_id` |
-| ais_mmsi | int | yes | Actual MMSI | Doc | 9-digit Maritime Mobile Service Identity. Renamed to `mmsi`|
+| ais_mmsi | text| yes | Actual MMSI | Doc/Obs | 9-digit Maritime Mobile Service Identity; sent as a JSON string. Null when not broadcast; can be shared by several ships, so not a key. Renamed to `mmsi`|
 | ship_name | text | ? | Vessel name | Obs | Can be numeric (e.g. "25399") |
 | ship_type | int | ? | Coarse type code | Inf | 2=fishing, 3=special/tug, 7=cargo, 8=tanker |
 | ship_category | text | ? | Type label | Obs | e.g. Oil/Chemical Tanker, Bulk Carrier |
