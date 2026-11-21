@@ -31,7 +31,7 @@ Status: Decided = agreed, Verified = tested, Proposed = not yet agreed. Check ro
 | 2026-11-14 | Decided | Renamed `src/load_stg_crossings.py` → `src/load_crossings.py`; the script loads both staging and target. |
 | 2026-11-14 | Decided | No raw layer: API responses are not stored as received, in the prototype or in V1. This changes the original V1 scope ("raw and normalized storage"). Consequences: data is only stored after transformation; a transform bug can only be corrected by re-pulling, and only within the 720h API window; provider revisions to existing records are not kept. |
 | 2026-11-14 | Noted | Consequence of insert-where-not-exists: if the provider later revises a `crossing_id`, `tgt_crossings` keeps the first-seen version. Whether records are ever revised is still an open question (`data-sources.md`). |
-
+| 2026-11-21 | Decided | Column renames in the Python transform: `mmsi` → `hsm_ship_id`, `ais_mmsi` → `mmsi`. Provider docs define `mmsi` as the site's own ship ID, not an AIS MMSI; the `hsm_` prefix marks it as source-specific so it isn't mistaken for a universal key. `hsm_ship_id` is the stable ship key. The real `mmsis` nullable (~2%) and can be shared by several ships, so it gets no unique constraint. Existing `tgt_crossings` & `stg_crossings` updated with `sp_rename`. |
 
 ## Open decisions — do not silently assume
 - XPS scheduler account, logging paths, and alert channel.

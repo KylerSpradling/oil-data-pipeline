@@ -26,8 +26,8 @@ flowchart TB
 erDiagram
     stg_crossings {
         bigint crossing_id "natural key"
-        varchar ais_mmsi
-        bigint mmsi
+        varchar mmsi
+        bigint hsm_ship_id
         varchar ship_name
         varchar ship_category
         bigint ship_type
@@ -45,8 +45,8 @@ erDiagram
     }
     tgt_crossings {
         bigint crossing_id "natural key"
-        varchar ais_mmsi
-        bigint mmsi
+        varchar mmsi
+        bigint hsm_ship_id
         varchar ship_name
         varchar ship_category
         bigint ship_type
