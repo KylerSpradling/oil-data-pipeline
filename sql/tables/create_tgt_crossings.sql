@@ -2,7 +2,7 @@ USE OilAnalytics;
 
 CREATE TABLE dbo.tgt_crossings (
     mmsi VARCHAR(20) NULL,
-    crossing_id BIGINT NULL,
+    crossing_id BIGINT NOT NULL,
     destination VARCHAR(MAX) NULL,
     detected_at_utc DATETIME2 NULL,
     direction VARCHAR(MAX) NULL,
@@ -17,5 +17,7 @@ CREATE TABLE dbo.tgt_crossings (
     ship_name VARCHAR(MAX) NULL,
     ship_type BIGINT NULL,
     transit_path VARCHAR(MAX) NULL,
-    load_date DATETIME2(0) NOT NULL DEFAULT GETDATE()
+    load_date DATETIME2(0) NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT PK_tgt_crossings PRIMARY KEY (crossing_id)
+
 );
