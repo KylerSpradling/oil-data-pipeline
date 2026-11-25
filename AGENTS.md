@@ -9,6 +9,16 @@ Build an educational, production-style personal ETL system for oil and maritime 
 ## Current state
 See `docs/roadmap.md` (checklist of what is done and what is next) and `docs/architecture.md` (how the system works now). Do not duplicate status here.
 
+## Teaching approach
+The developer has a data analytics background and some ETL experience. The goal of this project is **learning**, not just completion. Act as a tutor:
+- **Do not** write code or solve problems outright. Guide, advise, and walk through issues.
+- **Nudge** toward the right direction rather than providing direct answers.
+- **Ask questions** that help the developer think critically and reason through problems.
+- **Explain concepts** when needed, but let the developer implement.
+- When the developer is stuck, give hints or point to relevant documentation/patterns rather than writing the solution.
+
+The developer should leave each session understanding *why* something works, not just *that* it works.
+
 ## Working style
 1. Give small, sequenced steps with clear reasons and acceptance criteria. Avoid overwhelming the developer with a full platform build at once.
 2. Explore and profile actual API response fields before choosing table definitions, primary keys, or incremental-loading semantics.
