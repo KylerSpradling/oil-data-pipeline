@@ -22,8 +22,8 @@
 - [x] Create Python load script (`src/load_crossings.py`)
 - [x] Validate source/SQL counts and rerun behavior
 - [x] Made crossing_id PK in tgt_crossings
-- [ ] Validate duplicate prevention
-- [ ] Document clean-checkout reproduction steps
+- [x] Validate duplicate prevention
+- [x] Document clean-checkout reproduction steps
 
 ## Phase 2C — Finish V1 ingestion
 - [ ] Add reliable maritime historical/incremental ingest

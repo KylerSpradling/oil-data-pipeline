@@ -28,10 +28,18 @@ See also: [AGENTS.md](AGENTS.md) for AI assistant instructions.
 
 ## Running the pipeline
 
-```bash
-# 1. Create .env with DB_SERVER, DB_NAME, DB_USER, DB_PASSWORD
-# 2. Install: pip install pandas requests sqlalchemy pyodbc python-dotenv
-# 3. Create tables if needed: sql/tables/create_*.sql
-# 4. Run:
-python src/load_crossings.py
-```
+**Prerequisites:** [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server)
+
+1. Create `.env` with `DB_SERVER`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+
+2. Install dependencies:
+   ```bash
+   pip install pandas requests sqlalchemy pyodbc python-dotenv
+   ```
+
+3. Create tables (if needed): run scripts in `sql/tables/`
+
+4. Run the pipeline:
+   ```bash
+   python src/load_crossings.py
+   ```
