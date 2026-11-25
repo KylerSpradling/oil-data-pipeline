@@ -21,6 +21,7 @@
 - [x] Create target table with dedupe strategy (`crossing_id`)
 - [x] Create Python load script (`src/load_crossings.py`)
 - [x] Validate source/SQL counts and rerun behavior
+- [x] Made crossing_id PK in tgt_crossings
 - [ ] Validate duplicate prevention
 - [ ] Document clean-checkout reproduction steps
 
