@@ -40,7 +40,7 @@ console_handler.setFormatter(logging.Formatter(LOG_FORMAT))
 logger.addHandler(file_handler)
 logger.addHandler(console_handler)
 
-
+#!TO DO: add error handeling (logging)
 def connect_to_database() -> sa.engine.Engine:
     '''Create a connection to the SQL Server database.'''
     conn_str = (
@@ -90,7 +90,7 @@ def transform_crossings(df: pd.DataFrame) -> pd.DataFrame:
     df = df[COLS_TO_KEEP].copy()
 
     df['first_seen_zone'] = df['first_seen_zone'].str.replace('_', ' ').str.title()
-    df['last_seen_zone'] = df['last_seen_zone'].str.replace('_', ' ').str.title()
+    df['last_seen_zone'] = df['last_seen_zone'].str.replace('_', ' ').str.title() 
     df['transit_path'] = df['transit_path'].str.title()
     df['destination'] = df['destination'].replace(['0', 'CLASS B'], None)
 
