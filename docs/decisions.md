@@ -33,6 +33,7 @@ Status: Decided = agreed, Verified = tested, Proposed = not yet agreed. Check ro
 | 2026-11-14 | Noted | Consequence of insert-where-not-exists: if the provider later revises a `crossing_id`, `tgt_crossings` keeps the first-seen version. Whether records are ever revised is still an open question (`data-sources.md`). |
 | 2026-11-21 | Decided | Column renames in the Python transform: `mmsi` → `hsm_ship_id`, `ais_mmsi` → `mmsi`. Provider docs define `mmsi` as the site's own ship ID, not an AIS MMSI; the `hsm_` prefix marks it as source-specific so it isn't mistaken for a universal key. `hsm_ship_id` is the stable ship key. The real `mmsis` nullable (~2%) and can be shared by several ships, so it gets no unique constraint. Existing `tgt_crossings` & `stg_crossings` updated with `sp_rename`. |
 |2026-11-25|Decided| made crossing_id in `tgt_crossings` the `PK`   field can no longer be null |
+| 2026-11-27 | Decided | Hormuz job runs daily at 07:30 local time (Windows Task Scheduler). Data stays in UTC. The exact minute (1 min before the provider's :31 poll) and DST shifts (23h/25h gaps) don't matter because `hours=48` overlaps the previous run by ~24h and dedup on `crossing_id` handles repeats. Optional later: move to ~:45 for a buffer. |
 
 ## Open decisions — do not silently assume
 - XPS scheduler account, logging paths, and alert channel.

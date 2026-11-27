@@ -55,7 +55,7 @@ The `hours` parameter filters on record creation time, not `detected_at`. Crossi
 
 ### Open questions
 
-- Do existing `crossing_id` values change between pulls?
+- Do existing `crossing_id` values change between pulls? (Comparison plan in `notes.md`.)
 - Meaning of `outside` zone and `gap_hours`
 
 ## EIA Market Prices
