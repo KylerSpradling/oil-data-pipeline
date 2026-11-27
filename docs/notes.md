@@ -25,10 +25,6 @@ Scratchpad for quick thoughts, observations, and things to figure out later. Mov
     - Some fields differ → note which fields and how old the rows are, then decide: upsert (latest value) vs keep first-seen on purpose. Record in decisions.md.
 - Note: a single `hours=48` pull only overlaps ~1 day of stored rows. To test older rows, temporarily pull a larger window (up to `hours=720`) for the comparison only.
 
-## XPS-SERVER notes
-- Established SMB share for ETL Logs.
-- Now log files are able to be seen from multiple machines, including the MacBook and Windows desktop.
-
 ## In progress (left off 2026-11-27): configurable log folder
 **Goal:** same code on every machine. XPS scheduled runs log to the SMB share folder; dev machines log to the repo `logs/`. Only `.env` differs.
 
