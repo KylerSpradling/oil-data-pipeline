@@ -104,6 +104,12 @@ DB_PASSWORD=<password>
 
 **Dependencies**: `pandas`, `requests`, `sqlalchemy`, `pyodbc`, `python-dotenv`, ODBC Driver 18
 
+## Logs
+
+- The XPS has a read-only SMB share for ETL logs, viewable from the MacBook and the Windows desktop.
+- *In progress:* scheduled runs will write logs to `C:\ETL\logs\oil-data-pipeline` on the XPS (set by `SERVER_LOG` in `.env`), the folder behind that share. Dev machines will keep logging to the repo's `logs/`.
+
+
 ## Security
 
 - No public exposure of port 1433; use Tailscale

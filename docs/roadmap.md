@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last reviewed:** 2026-11-14
+**Last reviewed:** 2026-11-27
 
 ## Phase 1 — Infrastructure
 - [x] Repurpose Dell XPS 9510 as Windows server
@@ -24,7 +24,7 @@
 - [x] Made crossing_id PK in tgt_crossings
 - [x] Validate duplicate prevention
 - [x] Document clean-checkout reproduction steps
-
+ 
 ## Phase 2C — Finish V1 ingestion
 - [ ] Add reliable maritime historical/incremental ingest
 - [ ] Add EIA Brent/WTI ingestion
@@ -33,8 +33,10 @@
 
 ## Phase 3 — XPS deployment
 - [x] Set up venv + `requirements.txt`
-- [ ] Deploy via `git pull --ff-only origin main` on XPS
-- [ ] Configure Python environment and Windows Task Scheduler
+- [x] Deploy via `git pull --ff-only origin main` on XPS
+- [x] Configure Python environment and Windows Task Scheduler
+- [x] Read-only SMB share for ETL logs on XPS
+- [ ] Configurable log folder (`SERVER_LOG`), verified by a run on XPS
 - [ ] Add retry logic, structured logs, safe recovery
 - [ ] Consider CI/CD after deployment is stable
 

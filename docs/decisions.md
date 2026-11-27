@@ -34,9 +34,11 @@ Status: Decided = agreed, Verified = tested, Proposed = not yet agreed. Check ro
 | 2026-11-21 | Decided | Column renames in the Python transform: `mmsi` → `hsm_ship_id`, `ais_mmsi` → `mmsi`. Provider docs define `mmsi` as the site's own ship ID, not an AIS MMSI; the `hsm_` prefix marks it as source-specific so it isn't mistaken for a universal key. `hsm_ship_id` is the stable ship key. The real `mmsis` nullable (~2%) and can be shared by several ships, so it gets no unique constraint. Existing `tgt_crossings` & `stg_crossings` updated with `sp_rename`. |
 |2026-11-25|Decided| made crossing_id in `tgt_crossings` the `PK`   field can no longer be null |
 | 2026-11-27 | Decided | Hormuz job runs daily at 07:30 local time (Windows Task Scheduler). Data stays in UTC. The exact minute (1 min before the provider's :31 poll) and DST shifts (23h/25h gaps) don't matter because `hours=48` overlaps the previous run by ~24h and dedup on `crossing_id` handles repeats. Optional later: move to ~:45 for a buffer. |
+| 2026-11-27 | Verified | XPS has a read-only SMB share for ETL logs; viewable from the MacBook and the Windows desktop. |
+| 2026-11-27 | Decided | Log location: scheduled runs on the XPS write to the local path `C:\ETL\logs\oil-data-pipeline` (one shared root, one folder per project), set by optional `SERVER_LOG` in `.env`. Dev machines leave it out and fall back to the repo `logs/`. Write locally, view through the share: the pipeline must still run and log if the share or network is down. Same code on every machine; only `.env` differs. Read access via a read-only `logreader` account. Not yet verified (pending test run on XPS). |
 
 ## Open decisions — do not silently assume
-- XPS scheduler account, logging paths, and alert channel.
+- XPS scheduler account and alert channel. (Logging paths decided 2026-11-27.)
 - Public/private repository status and release strategy (private was recommended, not verified).
 
 ## Superseded decisions
