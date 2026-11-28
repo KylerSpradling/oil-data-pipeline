@@ -30,7 +30,12 @@ See also: [AGENTS.md](AGENTS.md) for AI assistant instructions.
 
 **Prerequisites:** [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server)
 
-1. Create `.env` with `DB_SERVER`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+1. Copy `.env.example` to `.env` and fill in your values:
+   ```bash
+   cp .env.example .env          # macOS/Linux
+   Copy-Item .env.example .env   # Windows PowerShell
+   ```
+   Required: `DB_SERVER`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`. Optional: `SERVER_LOG` (defaults to `logs/`).
 
 2. Install dependencies:
    ```bash
