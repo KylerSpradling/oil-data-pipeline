@@ -36,7 +36,7 @@
 - [x] Deploy via `git pull --ff-only origin main` on XPS
 - [x] Configure Python environment and Windows Task Scheduler
 - [x] Read-only SMB share for ETL logs on XPS
-- [ ] Configurable log folder (`SERVER_LOG`), verified by a run on XPS
+- [x] Configurable log folder (`SERVER_LOG`), verified by a run on XPS
 - [ ] Add retry logic, structured logs, safe recovery
 - [ ] Consider CI/CD after deployment is stable
 
