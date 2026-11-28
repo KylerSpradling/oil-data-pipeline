@@ -1,65 +1,107 @@
 # Decision log
 
-Status: Decided = agreed, Verified = tested, Proposed = not yet agreed. Check roadmap.md for implementation status.
+Why the project is built the way it is. For *how* it works now, see [architecture.md](architecture.md). For what's done or next, see [roadmap.md](roadmap.md).
 
-| Date | Status | Decision / rationale |
-|---|---|---|
-| 2026-11-05/06 | Decided | Repurpose Dell XPS 9510 as on-prem Windows SQL Server + eventual ETL execution host; write code on MacBook/desktop. Practical use of existing hardware. |
-| 2026-11-06 | Decided | Keep V1 small: Hormuz maritime and EIA prices, two pipelines, SQL Server, basic reliability, one daily analytic dataset. Avoid broad API/source sprawl. |
-| 2026-11-06 | Deferred | CI/CD, advanced orchestration, dashboards, streaming and further external sources are later phases. |
-| 2026-11-07 | Verified | Remote SQL connectivity from both development computers, including server at Windows login; Mac's Tailscale IPv4 connection succeeded. |
-| 2026-11-07 | Decided | Explore source APIs before committing SQL tables or warehouse modeling. Avoid speculative schema. |
-| 2026-11-07 | Preferred | Repository name `oil-data-pipeline`, broadly oil-focused rather than Strait-only; GitHub centralizes code/docs across machines. |
-| 2026-11-07 | Preferred | Create repo and maintain Markdown context with `AGENTS.md`; keep the original planning guides (HTML, in `docs/reference/`) as supplemental reference. |
-| 2026-11-07 | Suggested | First exploratory endpoint `/api/crossings/daily?days=30`, but prior V1 guide prioritizes `/api/crossings?hours=24` for event-level ingestion. Explore and select intentionally. |
-| 2026-11-07 | Verified | Hormuz API reachable from Python; `/api/crossings?hours=24` returns a JSON list of crossing records. Findings in `data-sources.md` and `data-dictionary.md`. |
-| 2026-11-07 | Decided | Explore with JSON, not CSV. CSV loses types and can't distinguish null from blank. |
-| 2026-11-07 | Decided | Store timestamps as UTC with a `_utc` column suffix; never convert to local time in storage. API field `detected_at` → `detected_at_utc` in staging/target. |
-| 2026-11-07 | Decided | `destination` cleaning: `'0'` and `'CLASS B'` → NULL in the Python transform. Keep `FOR ORDER` as a meaningful value. (Blank values were initially listed but don't occur in the data; updated 2026-11-14.) |
-| 2026-11-09 | Decided | Database name: `OilAnalytics`. Created on XPS SQL Server. |
-| 2026-11-09 | Decided | ETL approach: Python handles lightweight transforms before loading; SQL Server handles deduplication during target load. Limited free disk (~200 GB free on the 512 GB XPS drive) favors this over raw staging + views. |
-| 2026-11-09 | Decided | Staging pattern: `TRUNCATE TABLE` + `INSERT` (not pandas `if_exists="replace"`) to preserve table schema with `load_date DEFAULT GETDATE()`. |
-| 2026-11-09 | Decided | Target pattern: Append-only with deduplication by `crossing_id`. Insert only where `crossing_id` does not already exist. |
-| 2026-11-09 | Decided | Column rename: `flag` → `country` in Python transform before loading. More descriptive field name. |
-| 2026-11-09 | Decided | Zone formatting: Replace underscores with spaces, apply title case to `first_seen_zone`, `last_seen_zone`, and `transit_path`. |
-| 2026-11-09 | Decided | Include `load_date DATETIME2 NOT NULL DEFAULT GETDATE()` on both staging (for verification) and target (for auditing). |
-| 2026-11-09 | Decided | Python environment: Uses `python-dotenv` for credentials (`.env` file), `sqlalchemy` + `pyodbc` for SQL Server connectivity. |
-| 2026-11-09 | Verified | ODBC Driver 18 for SQL Server on macOS requires `DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib` for OpenSSL. |
-| 2026-11-09 | Decided | Column rename: `length` → `length_meters` in staging/target DDL and Python transform. Unit is inferred (see `data-dictionary.md`). |
-| 2026-11-14 | Decided | API window: `hours=48` for daily runs (was 24). Reason: capture records that arrive late and cover a failed or missed run. With daily runs, each pull overlaps the previous one by 24h; dedupe on `crossing_id` handles the overlap. Limitation: two or more consecutive missed days leave a gap. A window based on the last successful load could fix this later (Phase 2C). |
-| 2026-11-14 | Decided | Explicit column list (`COLS_TO_KEEP`) applied at the end of the transform, after renames. New API fields are dropped rather than breaking the staging load; the list must match the staging DDL. |
-| 2026-11-14 | Decided | Renamed `src/load_stg_crossings.py` → `src/load_crossings.py`; the script loads both staging and target. |
-| 2026-11-14 | Decided | No raw layer: API responses are not stored as received, in the prototype or in V1. This changes the original V1 scope ("raw and normalized storage"). Consequences: data is only stored after transformation; a transform bug can only be corrected by re-pulling, and only within the 720h API window; provider revisions to existing records are not kept. |
-| 2026-11-14 | Noted | Consequence of insert-where-not-exists: if the provider later revises a `crossing_id`, `tgt_crossings` keeps the first-seen version. Whether records are ever revised is still an open question (`data-sources.md`). |
-| 2026-11-21 | Decided | Column renames in the Python transform: `mmsi` → `hsm_ship_id`, `ais_mmsi` → `mmsi`. Provider docs define `mmsi` as the site's own ship ID, not an AIS MMSI; the `hsm_` prefix marks it as source-specific so it isn't mistaken for a universal key. `hsm_ship_id` is the stable ship key. The real `mmsis` nullable (~2%) and can be shared by several ships, so it gets no unique constraint. Existing `tgt_crossings` & `stg_crossings` updated with `sp_rename`. |
-| 2026-11-25 | Decided | `crossing_id` is the primary key of `tgt_crossings` (`NOT NULL`). Migration: `sql/migrations/001_add_crossing_id_pk.sql`. |
-| 2026-11-27 | Decided | Hormuz job runs daily at 07:30 local time (Windows Task Scheduler). Data stays in UTC. The exact minute (1 min before the provider's :31 poll) and DST shifts (23h/25h gaps) don't matter because `hours=48` overlaps the previous run by ~24h and dedup on `crossing_id` handles repeats. Optional later: move to ~:45 for a buffer. |
-| 2026-11-27 | Verified | XPS has a read-only SMB share for ETL logs; viewable from the MacBook and the Windows desktop. |
-| 2026-11-27 | Decided | Log location: scheduled runs on the XPS write to the local path `C:\ETL\logs\oil-data-pipeline` (one shared root, one folder per project), set by optional `SERVER_LOG` in `.env`. Dev machines leave it out and fall back to the repo `logs/`. Write locally, view through the share: the pipeline must still run and log if the share or network is down. Same code on every machine; only `.env` differs. Read access via a read-only `logreader` account. Not yet verified (pending test run on XPS). |
-| 2026-11-28 | Decided | Bring a manually triggered deploy workflow (GitHub Actions, `workflow_dispatch`) forward from "CI/CD later". Deploy only: no automated tests/CI, never runs on push. Changes the 2026-11-06 deferral for this one piece. |
-| 2026-11-28 | Decided | Repo stays on the personal GitHub account; no GitHub organization. Free orgs can't share org secrets with private repos, and a personal URL reads better on a resume. Deploy secrets are set per repo; script `gh secret set` for new repos. |
-| 2026-11-28 | Decided | SSH keys: one key pair per identity (each computer, GitHub Actions). The deploy private key lives only in the `XPS_SSH_KEY` secret; the XPS holds public keys only. Dev computers need no key to deploy, since GitHub's runner makes the connection. |
-| 2026-11-28 | Decided | Deploy and scheduled runs use the admin account `kyler`; no separate service account for now. Accepted risk: a leaked deploy key gives admin on the XPS. Mitigations: Tailscale-only access, manual trigger only, 2FA on GitHub, no fork-PR workflow triggers. Revisit at pipeline #2 or if the machine is exposed more widely. Disable the redundant `admin` account (check that no tasks/services/shares depend on it first). |
-| 2026-11-28 | Decided | The XPS is deploy-only; all development happens on the Mac. Code lives in `kyler`'s profile at `$HOME\Documents\XPS-Server\<repo>\<branch>` (moving to `C:\ETL\apps` was considered and dropped, since everything runs as `kyler`). Logs stay at `C:\ETL\logs\<repo>` (SMB share). |
-| 2026-11-28 | Decided | XPS Python environment is conda (`environment.yml`), not venv/pip; the venv steps in `deployment-guide.md` are superseded. The deploy runs `conda env update -n oil-data-pipeline -f environment.yml` so the yml is the single package list. |
-| 2026-11-28 | Proposed | Deploy design: the workflow joins the tailnet (`tailscale/github-action`), SSHes to the XPS, clones the repo if missing or runs `git pull --ff-only` if present, then runs the repo's `Scripts/deploy.ps1` for project setup (conda). The first deploy needs no manual clone. Uses GitHub's hosted runner, not a self-hosted one (GitHub advises against self-hosted runners on public repos). The repo will be made public, so the clone needs no credentials; until then, clone with the per-run `GITHUB_TOKEN` and remove it from the saved remote URL. Making the repo public does not let the runner reach the XPS; the Tailscale step is still required. Scripts are PowerShell (OpenSSH `DefaultShell` set to PowerShell on the XPS). |
-| 2026-11-28 | Proposed | Branch deploys: picking a branch in the Run workflow dropdown deploys it to its own folder: `main` → `...\<repo>\main`, `feature/<name>` → `...\<repo>\feature\<name>`. All branches share one conda environment (accepted). Logs per branch under `C:\ETL\logs\<repo>\<branch>`. |
-| 2026-11-28 | Proposed | `.env` is written from GitHub Secrets on every deploy (`DB_SERVER`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`), so a fresh clone runs straight away. Accepted risk: DB credentials stored in GitHub. Write with `-Encoding ASCII` (PowerShell 5.1's UTF8 adds a BOM that breaks `dotenv_values`). |
-| 2026-11-28 | Preferred | Before clicking Deploy, check `git log origin/main -5`, since `main` sometimes holds unfinished work. Move to feature branches soon. |
+**Status:** **Decided** = agreed · **Verified** = agreed and tested · **Proposed** = designed, not yet built or tested · **Deferred** = deliberately postponed
 
-## Open decisions — do not silently assume
-- Alert channel. (Logging paths decided 2026-11-27; scheduler account `kyler` decided 2026-11-28.)
-- Going public (planned, for the resume): scan the full git history for passwords, Tailscale IPs, server names and old `.env` contents before switching.
-- `--prune` on the shared conda env: deploying an older feature branch can remove packages `main` needs. Drop `--prune`, or always branch from an up-to-date `main`.
-- Feature-branch deploys use the same DB secrets, so they write to the real `OilAnalytics` tables. Separate test DB? (GitHub Environments could hold per-target values once the repo is public.)
+**Maintaining this log:**
+- Add a row to the matching topic table, keeping dates in order.
+- When a decision changes, move the old row to [Superseded](#superseded-decisions) and add the new one. Don't edit history away.
+- When a Proposed decision gets built and tested, change its status to Verified.
+- Unresolved questions go in [Open decisions](#open-decisions), not the tables.
+
+---
+
+## Scope and project
+
+| Date | Status | Decision | Why |
+|---|---|---|---|
+| 2026-11-06 | Decided | Keep V1 small: Hormuz crossings + EIA prices, two pipelines, SQL Server, basic reliability, one daily analytic dataset. | Avoid API/source sprawl; finish one thing well. |
+| 2026-11-06 | Deferred | Advanced orchestration, dashboards, streaming, more sources and CI are later phases. (Manual deploy was brought forward; see [Deployment](#deployment-and-security), 2026-11-28.) | Keeps V1 small. |
+| 2026-11-07 | Decided | Explore source APIs before committing SQL tables or a warehouse model. | Avoid speculative schema. |
+| 2026-11-07 | Decided | Repo name `oil-data-pipeline`: broadly oil-focused, not Strait-only. GitHub keeps code and docs in sync across machines. | Leaves room for EIA and later sources. |
+| 2026-11-07 | Decided | Keep project context in Markdown, with `AGENTS.md` for AI assistants (set up as a tutor). | — |
+
+## Infrastructure
+
+| Date | Status | Decision | Why |
+|---|---|---|---|
+| 2026-11-06 | Decided | Repurpose the Dell XPS as the on-prem Windows SQL Server and ETL host; write code on the MacBook/desktop. | Practical use of existing hardware. |
+| 2026-11-07 | Verified | SQL Server reachable from both dev computers over Tailscale, including when the server sits at the Windows sign-in screen. | Proves the server works without anyone logged in. |
+| 2026-11-09 | Decided | Database name: `OilAnalytics`. | — |
+| 2026-11-09 | Verified | macOS + ODBC Driver 18 needs `DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib`. | The driver can't find OpenSSL otherwise. |
+| 2026-11-28 | Decided | XPS Python environment is **conda** (`environment.yml`), not venv/pip. Deploys run `conda env update` against the yml. | One package list; matches what `run_crossings.bat` already uses. |
+
+## Source and ingestion
+
+| Date | Status | Decision | Why |
+|---|---|---|---|
+| 2026-11-07 | Verified | Primary ingest endpoint: `/api/crossings` (event-level), per the V1 spec. Returns a JSON list of crossing records. | The original V1 spec uses the recent crossings feed. Findings in [data-sources.md](data-sources.md). |
+| 2026-11-07 | Decided | Explore with JSON, not CSV. | CSV loses types and can't tell null from blank. |
+| 2026-11-14 | Decided | Pull `hours=48` daily (was 24). | Catches records that arrive late (≥44h observed) and covers one failed or missed run; each pull overlaps the last by ~24h and dedup handles it. **Limitation:** 2+ consecutive missed days leave a gap. A window based on the last successful load could fix this later. |
+| 2026-11-14 | Decided | **No raw layer:** API responses aren't stored as received, in the prototype or V1. Changes the original V1 scope ("raw and normalized storage"). | **Accepted consequences:** a transform bug can only be fixed by re-pulling, within the 720h API window; provider revisions aren't kept. |
+
+## Data model and transforms
+
+Field-level details live in the [data dictionary](data-dictionary.md). This section records the *why*.
+
+| Date | Status | Decision | Why |
+|---|---|---|---|
+| 2026-11-07 | Decided | Store timestamps in UTC with a `_utc` suffix (`detected_at` → `detected_at_utc`); never convert to local time in storage. | Unambiguous; no DST problems. |
+| 2026-11-09 | Decided | Python does lightweight transforms before loading; SQL Server handles dedup during the target load. | Limited disk (~200 GB free) favors this over raw staging + views. |
+| 2026-11-09 | Decided | Staging: `TRUNCATE TABLE` + `INSERT`, not pandas `if_exists="replace"`. | `replace` drops and recreates the table, losing the schema and `load_date DEFAULT GETDATE()`. |
+| 2026-11-09 | Decided | Target: append-only, insert where `crossing_id` doesn't already exist. | Safe reruns and overlapping windows. **Consequence:** if the provider revises a record, the target keeps the first-seen version (whether records change is an [open question](data-sources.md#open-questions)). |
+| 2026-11-09 | Decided | `load_date DATETIME2 NOT NULL DEFAULT GETDATE()` on staging (verification) and target (auditing). | Know when each row arrived. |
+| 2026-11-09 | Decided | Readability renames and cleanup in the transform: `flag` → `country`; `length` → `length_meters` (unit inferred); zones `_` → space + title case; `destination` values `0` and `CLASS B` → NULL (keep `FOR ORDER`, which is meaningful). | Clearer names; remove junk values. |
+| 2026-11-09 | Decided | Credentials from `.env` via `python-dotenv`; SQL Server through `sqlalchemy` + `pyodbc`. | No secrets in code; same code on every machine. |
+| 2026-11-14 | Decided | Explicit column list (`COLS_TO_KEEP`), applied after renames. | New API fields get dropped instead of breaking the staging load. The list must match the staging DDL. |
+| 2026-11-14 | Decided | Renamed `src/load_stg_crossings.py` → `src/load_crossings.py`. | It loads staging *and* target. |
+| 2026-11-21 | Decided | `mmsi` → `hsm_ship_id`, `ais_mmsi` → `mmsi`. Applied to existing tables with `sp_rename`. | Provider docs say `mmsi` is the site's own ship ID, not an AIS MMSI; the `hsm_` prefix marks it as source-specific. `hsm_ship_id` is the stable ship key. The real MMSI is nullable (~2%) and can be shared by several ships, so it gets no unique constraint. |
+| 2026-11-25 | Decided | `crossing_id` is the primary key of `tgt_crossings` (`NOT NULL`). Migration: `sql/migrations/001_add_crossing_id_pk.sql`. | `crossing_id` can no longer be null. |
+
+## Operations
+
+| Date | Status | Decision | Why |
+|---|---|---|---|
+| 2026-11-27 | Decided | Hormuz job runs daily at 07:30 local time (Windows Task Scheduler). Data stays in UTC. | The exact minute and DST shifts (23h/25h gaps) don't matter: the 48h window overlaps by ~24h and dedup handles repeats. Optional later: move to ~:45 for a buffer after the provider's :31 poll. |
+| 2026-11-27 | Verified | Read-only SMB share for ETL logs on the XPS (`logreader` account), viewable from the MacBook and Windows desktop. | Check logs without Remote Desktop. |
+| 2026-11-27 | Verified | Logs: XPS writes locally to `C:\ETL\logs\<repo>` (the shared folder), set by optional `SERVER_LOG` in `.env`; dev machines omit it and fall back to the repo's `logs/`. | Write locally, view through the share, so a run still logs if the network is down. Same code everywhere; only `.env` differs. |
+
+## Deployment and security
+
+| Date | Status | Decision | Why |
+|---|---|---|---|
+| 2026-11-28 | Decided | Bring a **manually triggered** deploy workflow (GitHub Actions, `workflow_dispatch`) forward from "later". Deploy only: no CI, never runs on push. | Changes the 2026-11-06 deferral for this one piece. |
+| 2026-11-28 | Decided | Repo stays on the personal GitHub account (no organization). Deploy secrets are set per repo; script `gh secret set` for new repos. | Free orgs can't share secrets with private repos, and a personal URL reads better on a resume. |
+| 2026-11-28 | Decided | One SSH key pair per identity (each computer, GitHub Actions). The deploy private key lives only in the `XPS_SSH_KEY` secret; the XPS holds public keys only. | Revoke one device without breaking the others. Dev computers need no key to deploy, since GitHub's runner connects. |
+| 2026-11-28 | Decided | Deploys and scheduled runs use the admin account `kyler`; no service account for now. Disable the redundant `admin` account. | Fewer accounts to manage. **Accepted risk:** a leaked deploy key gives admin on the XPS. Mitigated by Tailscale-only access, manual trigger only, GitHub 2FA, no fork-PR triggers. Revisit at pipeline #2 or if the machine is exposed more widely. |
+| 2026-11-28 | Decided | The XPS is deploy-only; all development happens on the Mac. Code lives at `$HOME\Documents\XPS-Server\<repo>\<branch>`. | Everything runs as `kyler`, so a neutral folder like `C:\ETL\apps` wasn't needed. |
+| 2026-11-28 | Verified | Repo made public after scanning the full history: no `.env`, Tailscale IPs or real passwords ever committed. `learning/` is gitignored. | Resume visibility. **Accepted:** one old commit (`efb67e7`) shows the XPS hostname and SQL login name, with no password; the hostname resolves only inside the tailnet. |
+| 2026-11-28 | Proposed | Deploy flow: GitHub-hosted runner joins the tailnet (`tailscale/github-action`), SSHes to the XPS, clones the branch if missing or runs `git pull --ff-only` if present, then runs the repo's `Scripts/deploy.ps1`. Scripts are PowerShell (OpenSSH `DefaultShell` = PowerShell). Steps in [deployment-guide.md](deployment-guide.md). | The first deploy needs no manual clone. Hosted, not self-hosted, runner: GitHub advises against self-hosted runners on public repos. Going public doesn't let the runner reach the XPS; Tailscale is still required. |
+| 2026-11-28 | Proposed | Branch deploys: the branch picked in the Run workflow dropdown deploys to its own folder (`main` → `...\<repo>\main`, `feature/<name>` → `...\<repo>\feature\<name>`) and logs to `C:\ETL\logs\<repo>\<branch>`. All branches share one conda environment. | Test a feature on the server without touching `main`. |
+| 2026-11-28 | Proposed | `.env` is rewritten from GitHub Secrets on every deploy, with `-Encoding ASCII`. | A fresh clone runs straight away; GitHub is the single source of truth. ASCII because PowerShell 5.1's UTF8 adds a BOM that breaks `dotenv_values`. **Accepted risk:** DB credentials stored in GitHub. |
+| 2026-11-28 | Decided | Before clicking Deploy, check `git log origin/main -5`. Move to feature branches soon. | `main` sometimes holds unfinished work, and a deploy ships whatever is on it. |
+
+---
+
+## Open decisions
+
+Don't silently assume an answer to these.
+
+- **Alert channel** for failed runs.
+- **`--prune` on the shared conda env.** The deployment guide currently leaves it off, because deploying an older branch with `--prune` can remove packages `main` needs. Keep it off, or always branch from an up-to-date `main`?
+- **Feature-branch database.** Feature deploys use the same DB secrets, so they write to the real `OilAnalytics` tables. Separate test DB? GitHub Environments (now available, since the repo is public) can hold different values per target.
 
 ## Superseded decisions
-Kept for history. The decision that replaced each one is in the main table.
+
+Kept for history.
 
 | Date | Decision | Replaced by |
 |---|---|---|
-| 2026-11-07 | Incremental loading: overlapping look-back window (start at 72h) + `MERGE` on `crossing_id`. Reason: `hours` doesn't filter on `detected_at`, records arrive ≥44h late, append can't tolerate failed/late runs or reruns. | 2026-11-09 insert-where-not-exists on `crossing_id`; 2026-11-14 `hours=48` window. |
-| 2026-11-07 | Prototype with stg + tgt and keep an append-only raw/pull log (source can't be re-pulled beyond 720h; provider corrections overwrite history). | 2026-11-09: stg + tgt adopted; 2026-11-14: no raw layer. |
-| 2026-11-07 | Next step: append-only pull-log table loaded manually for several days to measure arrival delays and record changes. | 2026-11-09: went straight to stg + tgt. |
-| 2026-11-09 | API window: 24 hours for daily runs. | 2026-11-14 `hours=48` window. |
-
+| 2026-11-07 | Incremental loading: overlapping look-back window (start at 72h) + `MERGE` on `crossing_id`. | 2026-11-09 insert-where-not-exists; 2026-11-14 `hours=48` window. |
+| 2026-11-07 | Prototype with stg + tgt and keep an append-only raw/pull log. | 2026-11-09 stg + tgt adopted; 2026-11-14 no raw layer. |
+| 2026-11-07 | Next step: append-only pull-log table, loaded manually for several days to measure arrival delays. | 2026-11-09 went straight to stg + tgt. |
+| 2026-11-07 | Start exploring with `/api/crossings/daily?days=30`. | 2026-11-07 `/api/crossings` chosen as the primary ingest. |
+| 2026-11-07 | Keep the original planning guides (HTML) in `docs/reference/`. | Removed from the repo; Markdown docs are the source of truth. |
+| 2026-11-09 | API window: 24 hours for daily runs. | 2026-11-14 `hours=48`. |
+| — | Python environment: venv + `requirements.txt` (original deployment guide). | 2026-11-28 conda (`environment.yml`). |
