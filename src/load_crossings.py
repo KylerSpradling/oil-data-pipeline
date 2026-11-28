@@ -13,9 +13,9 @@ ROOT_DIR: Path = Path(__file__).resolve().parent.parent
 CONFIG: dict[str, str] = dotenv_values(ROOT_DIR / ".env")
 
 DEFAULT_LOG_DIR: Path = ROOT_DIR / "logs"
-raw_log_dir = CONFIG.get("SERVER_LOG")
+raw_log_dir = (CONFIG.get("SERVER_LOG") or "").strip()
 
-if raw_log_dir is None or raw_log_dir.strip() == "":
+if not raw_log_dir:
     LOG_DIR: Path = DEFAULT_LOG_DIR
 else:
     LOG_DIR: Path = Path(raw_log_dir)
