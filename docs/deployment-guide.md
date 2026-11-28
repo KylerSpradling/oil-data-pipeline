@@ -118,28 +118,61 @@ C:\ETL\logs\                     ← SMB share (logreader: read-only)
 
 **Why:** the XPS's Tailscale address only works inside your private tailnet. GitHub's runner is a machine on the internet, so without this step SSH just times out. Making the repo public does **not** change this.
 
-In the [Tailscale admin console](https://login.tailscale.com/admin):
+**What the policy is:** one file in your Tailscale account (not in this repo) that acts as the tailnet's firewall. It says which devices can reach which, and on which ports. The runner isn't a person, so it gets a **tag** (`tag:ci`) as its identity, and the rules refer to the tag.
 
-1. **Create a tag** for CI runners in the access policy (`tagOwners`):
-   ```json
-   "tagOwners": {
-     "tag:ci": ["autogroup:admin"]
+1. **Open the policy editor:** [Tailscale admin console](https://login.tailscale.com/admin) → **Access controls**. Get the XPS's Tailscale IP from the **Machines** page.
+
+2. **Edit the policy** (this uses the `grants` syntax; replace `100.x.y.z` with the XPS's IP):
+   ```jsonc
+   {
+     // The tag the GitHub runner uses. Only admins can assign it.
+     "tagOwners": {
+       "tag:ci": ["autogroup:admin"],
+     },
+
+     // Nickname for the XPS so rules are readable.
+     "hosts": {
+       "xps": "100.x.y.z",
+     },
+
+     "grants": [
+       // Your own devices: full access. Was "src": ["*"], but "*" includes
+       // tagged devices, which would let the runner reach everything.
+       {"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]},
+
+       // GitHub runners: SSH to the XPS only.
+       {"src": ["tag:ci"], "dst": ["xps"], "ip": ["tcp:22"]},
+     ],
+
+     // Keep your existing "ssh" section unchanged (Tailscale SSH, not Windows OpenSSH).
+
+     // Checked on every save. Save is refused if a test fails.
+     "tests": [
+       {"src": "tag:ci", "accept": ["xps:22"], "deny": ["xps:1433"]},
+     ],
    }
    ```
 
-2. **Allow `tag:ci` to reach only the XPS on port 22.** Add a rule like this:
-   ```json
-   { "action": "accept", "src": ["tag:ci"], "dst": ["<xps-machine-name-or-ip>:22"] }
-   ```
-   ⚠️ If your policy still has the default "allow everything" rule, runners can reach **every** device and port. Look at what your policy currently allows.
+   | Part | Meaning |
+   |---|---|
+   | `tagOwners` | Creates `tag:ci`. It must exist before the OAuth client can use it |
+   | `hosts` | Lets rules say `xps` instead of an IP |
+   | Grant 1, `autogroup:member` | Devices belonging to people (Mac, desktop, XPS). Tagged devices **don't** count, so the runner is excluded |
+   | Grant 2 | The runner can reach only TCP 22 on the XPS |
+   | `tests` | Proves the runner can reach SSH but not SQL Server (1433) |
 
-3. **Create an OAuth client** (Settings → OAuth clients) that can create auth keys with `tag:ci`. The [tailscale/github-action README](https://github.com/tailscale/github-action) lists the exact scopes. It gives you a client ID and secret for Step 4.
+   **The trap:** the default policy's grant uses `"src": ["*"]`, and `*` includes tagged devices. Adding grant 2 without changing grant 1 leaves the runner able to reach everything.
+
+3. **Save,** then check that your Mac still reaches SQL Server on the XPS. If it doesn't, grant 1 is wrong; the editor keeps a history you can revert to.
+
+4. **Create an OAuth client:** **Settings** → **OAuth clients** → **Generate**, with write access to **Auth Keys** and the tag `tag:ci`. (The [tailscale/github-action README](https://github.com/tailscale/github-action) lists the current required scopes.) Save the client ID and secret for Step 4.
 
 The runner joins as a temporary device and is removed automatically after the run.
 
 **Checkpoint**
-- [ ] `tag:ci` exists, with a rule limiting it to XPS port 22
-- [ ] An OAuth client ID + secret are ready
+- [ ] Policy saved, and its test passed
+- [ ] The Mac can still reach SQL Server on the XPS
+- [ ] An OAuth client ID + secret (with `tag:ci`) are ready
 
 ---
 
@@ -203,7 +236,7 @@ Write-Host "Deployment complete!"
 - **`&`** runs a program whose path is in a variable or quotes.
 - **`$LASTEXITCODE`** holds the exit code of the last external program (`0` = success). PowerShell does **not** stop on a failed external command by itself, so without this check a failed update still reports success.
 - **No `--prune`:** all branches share one conda environment. Pruning would let an older branch remove packages `main` needs. (Open decision; see decisions.md.)
-- ⚠️ **Verify** the conda path: `Test-Path "$HOME\miniconda3\Scripts\conda.exe"` (it matches `run_crossings.bat`).
+- **Verify** the conda path: `Test-Path "$HOME\miniconda3\Scripts\conda.exe"` (it matches `run_crossings.bat`).
 
 **Checkpoint**
 - [ ] Run by hand on the XPS from the project folder: `powershell -ExecutionPolicy Bypass -File .\Scripts\deploy.ps1`. It prints the project folder, updates conda, and prints "Deployment complete!"
@@ -288,7 +321,7 @@ jobs:
 - `workflow_dispatch` only: no `pull_request` trigger. Once the repo is public, a stranger's pull request must never be able to run this workflow with your secrets.
 - Only branches that contain `deploy.yml` appear in the dropdown. Create branches from `main` after this file is merged.
 
-⚠️ **Verify:** how `appleboy/ssh-action` sends a multi-line script to a Windows host whose default shell is PowerShell. If the first run fails with odd parsing errors, the fallback is a plain `run:` step that pipes the script to `powershell -Command -` over `ssh`.
+**Verify:** how `appleboy/ssh-action` sends a multi-line script to a Windows host whose default shell is PowerShell. If the first run fails with odd parsing errors, the fallback is a plain `run:` step that pipes the script to `powershell -Command -` over `ssh`.
 
 **Checkpoint**
 - [ ] `deploy.yml` is committed and pushed to `main`
@@ -322,7 +355,7 @@ The existing clone sits at `...\XPS-Server\oil-data-pipeline` (no branch folder)
 8. Once a scheduled run succeeds, delete `oil-data-pipeline-old`.
 
 **Checkpoint**
-- [ ] First run (clone) ✅, second run (pull) ✅
+- [ ] First run (clone) , second run (pull) 
 - [ ] Scheduled task runs from `...\main` and writes to `C:\ETL\logs\oil-data-pipeline\main`
 - [ ] Old clone deleted
 
@@ -353,7 +386,7 @@ Shared with `main`, so be aware:
 | Symptom | Likely cause |
 |---|---|
 | "Join Tailscale" fails | Wrong OAuth client ID/secret, the client lacks the `tag:ci` scope, or `tag:ci` isn't in `tagOwners` |
-| SSH step times out | Tailscale rule doesn't allow `tag:ci` → XPS:22, `XPS_HOST` is wrong, or `sshd` isn't running |
+| SSH step times out | Tailscale grant doesn't allow `tag:ci` → `xps` on `tcp:22`, the `hosts` IP is wrong, `XPS_HOST` is wrong, or `sshd` isn't running |
 | `Permission denied (publickey)` | The key is in the per-user `authorized_keys` instead of `administrators_authorized_keys`, wrong permissions on that file (Step 2), or the secret is missing the BEGIN/END lines |
 | Odd parse errors like `'$Repo' is not recognized` | The SSH default shell is still `cmd.exe` (Step 1) |
 | `git clone` / `git pull` asks for credentials or hangs | Token missing from the URL, or `permissions: contents: read` was removed |
