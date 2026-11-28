@@ -1,7 +1,7 @@
 # Notes
 
 Scratchpad for quick thoughts, observations, and things to figure out later. Move stuff to the right doc or delete when done.
-
+  
 ---
 
 - add detected_at_cst in the database for all events, so we can query by CST instead of UTC (crossings, etc.)
@@ -55,3 +55,6 @@ Scratchpad for quick thoughts, observations, and things to figure out later. Mov
 - `.bat` exit code: does a failed run show non-`0x0` in Task Scheduler? (`exit /b %ERRORLEVEL%`)
 - Task Scheduler settings: "Stop the task if it runs longer than" + Enable All Tasks History.
 - Later: dedicated low-privilege account for the scheduled task (currently runs as admin).
+
+## Glances
+Create a dedicated Conda environment (`env`) for Glances, an open-source, cross-platform system monitoring tool that provides real-time visibility into CPU utilization, memory usage, disk capacity, network activity, and running processes. Its web-based interface presents a terminal-style dashboard with a dark background, monospace text, and color-coded metrics, enabling remote server monitoring without requiring a remote desktop connection.
