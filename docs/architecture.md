@@ -44,7 +44,7 @@ erDiagram
         datetime2 load_date "auto-populated"
     }
     tgt_crossings {
-        bigint crossing_id "natural key"
+        bigint crossing_id "primary key"
         varchar mmsi
         bigint hsm_ship_id
         varchar ship_name
