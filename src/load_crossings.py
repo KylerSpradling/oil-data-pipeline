@@ -11,7 +11,15 @@ from sqlalchemy import text
 
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
 CONFIG: dict[str, str] = dotenv_values(ROOT_DIR / ".env")
-LOG_DIR: Path = ROOT_DIR / "logs"
+
+DEFAULT_LOG_DIR: Path = ROOT_DIR / "logs"
+raw_log_dir = CONFIG.get("SERVER_LOG")
+
+if raw_log_dir is None or raw_log_dir.strip() == "":
+    LOG_DIR: Path = DEFAULT_LOG_DIR
+else:
+    LOG_DIR: Path = Path(raw_log_dir)
+
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 BASE_URL: str = "https://hormuz.data-tracking.net"
@@ -189,6 +197,7 @@ def load_target_crossings(engine: sa.engine.Engine) -> int:
 
 
 def main() -> None:
+    logger.info(f"Log file Directory: {LOG_DIR}")
     engine = connect_to_database()
     df = fetch_crossings()
 
