@@ -12,12 +12,6 @@ Scratchpad for quick thoughts, observations, and things to figure out later. Mov
 - mmsi — the site's ship id; it does not change for a ship, and /api/ship/history takes it
 - ais_mmsi — the ship's 9-digit AIS MMSI, in /api/ships, /api/ships/directory and /api/crossings rows; null when the ship has not broadcast a valid one (about 2% of ships seen in the last 15 days, mostly fishing boats, buoys and other small craft). Several ships can report the same AIS MMSI, so use mmsi as the key
 
-## Schedule timing (discussed 2026-11-27)
-- Task Scheduler runs `load_crossings` daily at **07:30 local time** (decision row 2026-11-27). Provider polls every 30 min; `detected_at` clusters at :01/:31 UTC.
-- US time zones differ from UTC by whole hours, so 07:30 local is :30 in UTC too, which is 1 minute before the :31 poll. Not a correctness issue (next run picks it up). Optional: move to ~:45 for a buffer.
-- Daylight saving shifts the UTC run time by 1h twice a year (23h/25h gap). Fine with the `hours=48` window.
-- Correctness depends on the `hours=48` overlap + dedup on `crossing_id`, not on the exact run minute. 2+ consecutive missed days still leave a gap (see decisions.md 2026-11-14).
-
 ## Do records change after first load? (open, see data-sources.md)
 - Target load is insert-where-not-exists, so `tgt_crossings` only keeps the first-seen version of each `crossing_id`. No upsert logic.
 - Experiment: pull the API (don't load), join to `tgt_crossings` on `crossing_id` (overlapping IDs only), count rows that differ per field. Watch `last_seen_zone`, `transit_path`, `gap_hours`, and other status/estimate fields.
