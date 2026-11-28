@@ -2,7 +2,7 @@
 
 A personal data engineering project: ingest, transform, and analyze oil/maritime data using Python and SQL Server.
 
-**Status:** Phase 2B in progress. `OilAnalytics` database with `stg_crossings` / `tgt_crossings` on XPS; manual loads working via `src/load_crossings.py`.
+**Status:** Phase 2C in progress. `OilAnalytics` database with `stg_crossings` / `tgt_crossings` on XPS; manual loads working via `src/load_crossings.py`.
 
 ## Architecture
 
