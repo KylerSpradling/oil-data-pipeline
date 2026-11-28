@@ -45,7 +45,7 @@ PortWatch integration, baselines, lead/lag correlations, price reactions vs ship
 
 **Reliability / DevOps**
 - Prefect orchestration
-- CI/CD with GitHub Actions
+- CI with GitHub Actions (automated tests on push). Manual-trigger deploy is already in progress; see roadmap Phase 3
 - Alerting and monitoring dashboards
 - Recovery drills and backfill tooling
 - Automated backups and restore tests

@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> **⚠️ Outdated: being rewritten.** This was the original plan. The current design (see [decisions.md](decisions.md), 2026-11-28) differs: the XPS uses **conda**, not venv; code lives at `$HOME\Documents\XPS-Server\<repo>\<branch>`, not `C:\Projects`; GitHub's runner joins the tailnet with `tailscale/github-action`; the workflow clones or pulls, then runs `Scripts/deploy.ps1`. Sections 1–3 (OpenSSH, keys, secrets) still apply. Admin accounts read keys from `C:\ProgramData\ssh\administrators_authorized_keys`.
+
 One-click deployment from GitHub that handles initial setup AND ongoing updates.
 
 ---

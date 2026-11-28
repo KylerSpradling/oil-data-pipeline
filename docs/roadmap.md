@@ -32,11 +32,17 @@
 - [ ] Add tests and validations
 
 ## Phase 3 — XPS deployment
-- [x] Set up venv + `requirements.txt`
+- [x] Set up conda environment (`environment.yml`)
 - [x] Deploy via `git pull --ff-only origin main` on XPS
 - [x] Configure Python environment and Windows Task Scheduler
 - [x] Read-only SMB share for ETL logs on XPS
 - [x] Configurable log folder (`SERVER_LOG`), verified by a run on XPS
+- [ ] Scan git history for secrets, then make repo public
+- [ ] Set OpenSSH `DefaultShell` to PowerShell on XPS; create Tailscale tag + OAuth client for the runner
+- [ ] One-click deploy: `.github/workflows/deploy.yml` (Tailscale + SSH, clone-or-pull) + `Scripts/deploy.ps1` (conda env update)
+- [ ] Branch deploys (`main` / `feature/<name>` folders)
+- [ ] Write `.env` from GitHub Secrets during deploy
+- [ ] Disable unused `admin` account on XPS
 - [ ] Add retry logic, structured logs, safe recovery
 - [ ] Consider CI/CD after deployment is stable
 
