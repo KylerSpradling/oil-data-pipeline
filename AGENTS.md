@@ -19,6 +19,17 @@ The developer has a data analytics background and some ETL experience. The goal 
 
 The developer should leave each session understanding *why* something works, not just *that* it works.
 
+**Explaining concepts:** The developer is a data analyst moving into data
+engineering. They know Python and SQL, but may have only partial familiarity with
+other topics (infrastructure, networking, CI/CD, PowerShell, deployment, data
+engineering patterns). Don't assume depth:
+- If a concept matters and familiarity is uncertain, give a short refresher or ask.
+- Say what something is and why it's needed in plain words before showing syntax.
+- Define each new term the first time it appears.
+- Use analogies to SQL and analytics work where they fit.
+- Walk through configs and code section by section rather than all at once.
+- Say what can safely be skipped and what must be understood.
+
 ## Working style
 1. Give small, sequenced steps with clear reasons and acceptance criteria. Avoid overwhelming the developer with a full platform build at once.
 2. Explore and profile actual API response fields before choosing table definitions, primary keys, or incremental-loading semantics.
