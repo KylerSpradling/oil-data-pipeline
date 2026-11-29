@@ -29,7 +29,7 @@ Dashed boxes are planned, not built.
 
 **Each run:**
 1. Fetch `/api/crossings?hours=48` (the 48h window overlaps the previous day's run, so late or missed records get caught)
-2. Transform in Python (renames, cleanup; see [data dictionary §1](data-dictionary.md#1-field-mapping))
+2. Transform in Python (renames, cleanup; see the [data dictionary](data-dictionary.md))
 3. Truncate and load `stg_crossings`
 4. Validate the staging row count
 5. Insert rows whose `crossing_id` isn't already in `tgt_crossings`
@@ -59,7 +59,7 @@ erDiagram
     }
 ```
 
-Key columns only. All columns, types and meanings are in the [data dictionary §3](data-dictionary.md#3-stored-columns-sql-server); the DDL is in [`sql/tables/`](../sql/tables/).
+Key columns only. All columns, types and meanings are in the [data dictionary](data-dictionary.md); the DDL is in [`sql/tables/`](../sql/tables/).
 
 ## Scheduling
 
