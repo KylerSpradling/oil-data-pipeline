@@ -1,23 +1,31 @@
-# deploy.ps1 - Idempotent deployment script
-# Works for initial setup AND updates
+# deploy.ps1 - project setup, run on the XPS after the code is pulled
 
-$ProjectPath = "$HOME\Documents\XPS-Server\oil-data-pipeline"
-$RepoUrl = "https://github.com/KylerSpradling/oil-data-pipeline.git"
+Write-Host "Starting deployment"
 
-# Step 1: Clone or pull
-if (Test-Path $ProjectPath) {
-    Write-Host "Repository exists. Pulling latest..."
-    Set-Location $ProjectPath
-    git pull --ff-only origin main
-} else {
-    Write-Host "Cloning repository..."
-    New-Item -ItemType Directory -Path "$HOME\Documents\XPS-Server" -Force | Out-Null
-    git clone $RepoUrl $ProjectPath
-    Set-Location $ProjectPath
+# Project folder = one level above this script's folder (Scripts\).
+# Built from the script's own location, so it works wherever the script is run from.
+$ProjectPath = Split-Path -Parent $PSScriptRoot
+
+Write-Host "Project folder: $ProjectPath"
+
+# Full path to conda: over SSH, plain `conda` may not be on PATH.
+$Conda = "$HOME\miniconda3\Scripts\conda.exe"
+
+Write-Host "Conda path: $Conda"
+
+# Check conda exists first: a wrong path only prints an error and the script would carry on.
+if (-not (Test-Path $Conda)){
+    Write-Host "Could not find given conda path: $Conda"
+    exit 1
 }
 
-# Step 2: Make the conda environment match environment.yml
-Write-Host "Updating conda environment..."
-conda env update -n oil-data-pipeline -f "$ProjectPath\environment.yml" --prune
+# Update the conda environment from the project's environment.yml
+& $Conda env update -n oil-data-pipeline -f "$ProjectPath\environment.yml"
 
-Write-Host "Deployment complete!"
+# GitHub only sees the exit code: without exit 1, a failed update would still show as success.
+if (-not $?) {
+    Write-Host "Could not update conda env"
+    exit 1
+}
+
+Write-Host "deployment completed!"
