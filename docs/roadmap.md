@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last reviewed:** 2026-11-28
+**Last reviewed:** 2026-12-12
 
 ## Phase 1 — Infrastructure
 - [x] Repurpose Dell XPS 9510 as Windows server
@@ -39,9 +39,14 @@
 - [x] Configurable log folder (`SERVER_LOG`), verified by a run on XPS
 - [x] Scan git history for secrets, then make repo public
 - [ ] Set OpenSSH `DefaultShell` to PowerShell on XPS; create Tailscale tag + OAuth client for the runner
-- [ ] One-click deploy: `.github/workflows/deploy.yml` (Tailscale + SSH, clone-or-pull) + `Scripts/deploy.ps1` (conda env update)
-- [ ] Branch deploys (`main` / `feature/<name>` folders)
-- [ ] Write `.env` from GitHub Secrets during deploy
+- [x] Deploy phase 0: PowerShell warm-up (variables, `$?`, `$LASTEXITCODE`, `exit 1`, run by hand)
+- [ ] Deploy phase 1a: one-click deploy of `main` only ([deploy-phase-1.md](deploy-phase-1.md))
+  - [x] `Scripts/deploy.ps1` (conda env update) written; failure path tested on desktop, success path on XPS (exit 0)
+  - [ ] Hello-world workflow (Actions tab + Run workflow button, no XPS)
+  - [ ] One-time setup: SSH shell, deploy key, Tailscale tag + OAuth client, five secrets
+  - [ ] `.github/workflows/deploy.yml` (Tailscale + SSH, clone if missing, else pull, then `deploy.ps1`)
+- [ ] Deploy phase 1b: write `.env` from GitHub Secrets during deploy
+- [ ] Deploy phase 2 (later): branch deploys (`main` / `feature/<name>` folders)
 - [ ] Disable unused `admin` account on XPS
 - [ ] Add retry logic, structured logs, safe recovery
 - [ ] Consider CI/CD after deployment is stable
