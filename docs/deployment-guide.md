@@ -6,6 +6,21 @@ Design decisions behind this guide are in [decisions.md](decisions.md) (2026-11-
 
 **Status:** in progress. Steps marked ⚠️ **Verify** haven't been tested on the XPS yet.
 
+## Build phases (2026-12-12)
+
+This guide describes the **full** design (phase 2). It's being built in layers, so a failure points to one cause:
+
+| Phase | What it adds | Which parts of this guide apply |
+|---|---|---|
+| **0** | `practice.ps1` warm-up: PowerShell basics, run by hand | None yet |
+| **1a** | Deploy `main` only, to the existing folder `$HOME\Documents\XPS-Server\<repo>` (no branch subfolder). Clone if missing, otherwise `git pull --ff-only`, then run `deploy.ps1` (conda update). `.env` stays hand-managed on the XPS | Steps 1–3; Step 4 **without** the four `DB_*` secrets; Steps 5–6 minus the branch-folder and `.env` parts. **Skip Step 7** (the folder doesn't move) |
+| **1b** | Write `.env` from GitHub Secrets | Add the `DB_*` secrets and the `.env` block from Step 6 |
+| **2** (later) | Branch deploys to `<repo>\<branch>` folders and per-branch logs | Everything, including Step 7 and "Feature-branch deploys" |
+
+Until phase 2, feature branches run by hand on the dev machine and merge to `main` when done. Decision in [decisions.md](decisions.md) (2026-12-12).
+
+**Building phase 1a/1b? Use [deploy-phase-1.md](deploy-phase-1.md)**, a simpler step-by-step guide for those phases.
+
 ---
 
 ## How it works
@@ -208,6 +223,8 @@ gh secret set DB_PASSWORD --repo <owner>/<repo>          # prompts for the value
 ## Step 5: `Scripts/deploy.ps1` — project setup
 
 Runs **on the XPS, after** the workflow has pulled the code. It doesn't clone or pull; the workflow does that.
+
+> **Done (2026-12-12).** The committed [Scripts/deploy.ps1](../Scripts/deploy.ps1) is the source of truth; it also checks the conda path with `Test-Path` before using it. The example below is kept for reference. Details in [deploy-phase-1.md](deploy-phase-1.md) (1a.1).
 
 ```powershell
 # deploy.ps1 - project setup. Run by the deploy workflow AFTER clone/pull.
