@@ -17,3 +17,8 @@ Scratchpad for quick thoughts, observations, and things to figure out later. Mov
 
 ## Glances
 Create a dedicated Conda environment (`env`) for Glances, an open-source, cross-platform system monitoring tool that provides real-time visibility into CPU utilization, memory usage, disk capacity, network activity, and running processes. Its web-based interface presents a terminal-style dashboard with a dark background, monospace text, and color-coded metrics, enabling remote server monitoring without requiring a remote desktop connection.
+
+## New field mechanism
+- add logging logic to record when a new field is added from the API, that is not in the DB yet
+    - could be a simple log file or a table in the DB
+    - useful for tracking schema changes over time
