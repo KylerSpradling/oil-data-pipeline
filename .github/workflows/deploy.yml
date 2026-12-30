@@ -16,3 +16,12 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
+          
+      - name: Deploy to XPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.XPS_HOST }}
+          username: ${{ secrets.XPS_USERNAME }}
+          key: ${{ secrets.XPS_SSH_KEY }}
+          script: |
+            Write-Host "Connected to: $(hostname)"
