@@ -180,7 +180,7 @@ C:\ETL\logs\                     ← SMB share (logreader: read-only)
 
 3. **Save,** then check that your Mac still reaches SQL Server on the XPS. If it doesn't, grant 1 is wrong; the editor keeps a history you can revert to.
 
-4. **Create an OAuth client:** **Settings** → **OAuth clients** → **Generate**, with write access to **Auth Keys** and the tag `tag:ci`. (The [tailscale/github-action README](https://github.com/tailscale/github-action) lists the current required scopes.) Save the client ID and secret for Step 4.
+4. **Create an OAuth client:** **Settings** → **OAuth clients** → **Generate**, with write access to **Auth Keys** and the tag `tag:ci`. (As of 2026-12-30 the page is **Settings → Trust credentials → New credential**; tick only **Keys → Auth Keys: Write** with `tag:ci`, and leave "OAuth applications" unticked. Don't use **Keys → Generate auth key**: that's a different thing, and it expires.) (The [tailscale/github-action README](https://github.com/tailscale/github-action) lists the current required scopes.) Save the client ID and secret for Step 4.
 
 The runner joins as a temporary device and is removed automatically after the run.
 

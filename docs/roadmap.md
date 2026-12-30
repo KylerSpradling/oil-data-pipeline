@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last reviewed:** 2026-12-12
+**Last reviewed:** 2026-12-30
 
 ## Phase 1 — Infrastructure
 - [x] Repurpose Dell XPS 9510 as Windows server
@@ -38,12 +38,12 @@
 - [x] Read-only SMB share for ETL logs on XPS
 - [x] Configurable log folder (`SERVER_LOG`), verified by a run on XPS
 - [x] Scan git history for secrets, then make repo public
-- [ ] Set OpenSSH `DefaultShell` to PowerShell on XPS; create Tailscale tag + OAuth client for the runner
+- [x] Set OpenSSH `DefaultShell` to PowerShell on XPS; create Tailscale tag + OAuth client for the runner
 - [x] Deploy phase 0: PowerShell warm-up (variables, `$?`, `$LASTEXITCODE`, `exit 1`, run by hand)
 - [ ] Deploy phase 1a: one-click deploy of `main` only ([deploy-phase-1.md](deploy-phase-1.md))
   - [x] `Scripts/deploy.ps1` (conda env update) written; failure path tested on desktop, success path on XPS (exit 0)
-  - [ ] Hello-world workflow (Actions tab + Run workflow button, no XPS)
-  - [ ] One-time setup: SSH shell, deploy key, Tailscale tag + OAuth client, five secrets
+  - [ ] Hello-world workflow (Actions tab + Run workflow button, no XPS). File pushed and scheduled; first green run blocked by a GitHub billing lock (2026-12-30, see notes.md)
+  - [x] One-time setup: SSH shell, deploy key, Tailscale tag + OAuth client, five secrets (2026-12-30)
   - [ ] `.github/workflows/deploy.yml` (Tailscale + SSH, clone if missing, else pull, then `deploy.ps1`)
 - [ ] Deploy phase 1b: write `.env` from GitHub Secrets during deploy
 - [ ] Deploy phase 2 (later): branch deploys (`main` / `feature/<name>` folders)

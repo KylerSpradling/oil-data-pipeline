@@ -46,10 +46,10 @@ The workflow never carries `deploy.ps1` over. It tells the XPS to pull first, th
 
 Follow these from [deployment-guide.md](deployment-guide.md) and tick their checkpoints:
 
-- [ ] **Step 1:** SSH server on the XPS, with PowerShell as the default shell
-- [ ] **Step 2:** deploy key pair (public key on the XPS, private key for GitHub)
-- [ ] **Step 3:** Tailscale `tag:ci` policy + OAuth client
-- [ ] **Step 4:** secrets. For **1a** only these five:
+- [x] **Step 1:** SSH server on the XPS, with PowerShell as the default shell
+- [x] **Step 2:** deploy key pair (public key on the XPS, private key for GitHub)
+- [x] **Step 3:** Tailscale `tag:ci` policy + OAuth client
+- [x] **Step 4:** secrets. For **1a** only these five:
 
 | Secret | Value |
 |---|---|
@@ -60,6 +60,34 @@ Follow these from [deployment-guide.md](deployment-guide.md) and tick their chec
 | `TS_OAUTH_SECRET` | From Step 3 |
 
 Do the PowerShell warm-up (roadmap phase 0) before writing `deploy.ps1`.
+
+### Setup notes (done 2026-12-30)
+
+**Step 1: SSH server**
+- `sshd` was already Running / Automatic, and `DefaultShell` was already set to PowerShell.
+- Verified from the desktop: `ssh kyler@<xps-tailscale-ip>` lands at a `PS` prompt, `hostname` = `XPS-SERVER`, PowerShell 5.1.
+
+**Step 2: deploy key**
+- The `xps_deploy` pair was made on 2026-11-28 and its public key was already on the XPS.
+- Verified: `ssh -i "$HOME\.ssh\xps_deploy" kyler@<xps-tailscale-ip>` logs in with **no password prompt**, which proves the right file and permissions.
+- Because `kyler` is an administrator, the XPS only reads `C:\ProgramData\ssh\administrators_authorized_keys`, never `C:\Users\kyler\.ssh\authorized_keys`. Admin SSH logins get full rights with no UAC prompt, so admin keys live in a file only elevated admins can edit.
+- Keep the desktop copy of the private key until deploys work, then delete it or move it to a password manager.
+- To check: the deploy key should **not** log in as `logreader` (an old history line tried it).
+
+**Step 3: Tailscale**
+- Backed up the default policy before editing (outside the repo).
+- Save 1 (no access change): `tagOwners` → `tag:ci` owned by `autogroup:admin`; `hosts` → `xps` = the XPS's Tailscale IP.
+- Save 2: main grant `src` changed from `*` to `autogroup:member` (`*` includes tagged devices); added `tag:ci` → `xps` on `tcp:22`; added `tests` (runner accepts `xps:22`, denied `xps:1433`; my user accepts `xps:22` and `xps:1433`). Saved with tests passing.
+- Verified after Save 2: desktop SSH and SQL Server both still work.
+- No devices were tagged beforehand (desktop, iPhone, MacBook, XPS are all personal), so `autogroup:member` covers them all.
+- OAuth client: in the current UI it's **Settings → Trust credentials → New credential**. Scopes: **Keys → Auth Keys: Write** with tag **`tag:ci`** only. Everything else unticked (**not** "OAuth applications: Write", which would let it create more credentials).
+- An OAuth client, not an **auth key**: auth keys expire after 90 days at most, and the deploy would break when they did. The OAuth client mints a fresh short-lived key on each run.
+
+**Step 4: secrets**
+- All five are set: `XPS_HOST`, `XPS_USERNAME`, `XPS_SSH_KEY` (2026-11-28), `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` (2026-12-30).
+- `XPS_SSH_KEY` is assumed to be the same `xps_deploy` key; the first real deploy proves it. If that run gives `Permission denied (publickey)`, re-save the secret.
+
+**Two credentials, two jobs:** the Tailscale OAuth client gets the runner **onto the network** as `tag:ci` (reach the door); the SSH deploy key **logs it in** to the XPS (open the door). A leaked Tailscale secret alone only reaches port 22, which still needs the key.
 
 ---
 
@@ -105,12 +133,12 @@ In the **workflow**. On a fresh machine, `deploy.ps1` doesn't exist on the XPS u
 Learn YAML and the Actions tab on their own, before adding Tailscale and SSH.
 
 **Requirements**
-- [ ] A small file in `.github/workflows/`, triggered by `workflow_dispatch`, one job on `ubuntu-latest`
-- [ ] One `run:` step that prints the branch and repo name using `${{ github.* }}` expressions
+- [x] A small file in `.github/workflows/` (`hello.yml`), triggered by `workflow_dispatch`, one job on `ubuntu-latest`
+- [ ] One `run:` step that prints the branch and repo name using `${{ github.* }}` expressions (currently prints "Hello World" only; stretch goal)
 
 **Checkpoint**
-- [ ] Pushed to `main`; GitHub → **Actions** shows a **Run workflow** button
-- [ ] Clicking it shows ✅ and the log prints the branch you picked
+- [x] Pushed to `main`; GitHub → **Actions** shows a **Run workflow** button
+- [ ] Clicking it shows ✅ and the log prints the branch you picked. **Blocked (2026-12-30):** the job sits at "Waiting for a runner" because of an account billing lock, not the YAML. The job log shows GitHub parsed and scheduled it. See [notes.md](notes.md)
 
 Delete it (or turn it into `deploy.yml`) once it has done its job.
 
