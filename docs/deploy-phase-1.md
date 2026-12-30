@@ -85,7 +85,7 @@ Do the PowerShell warm-up (roadmap phase 0) before writing `deploy.ps1`.
 
 **Step 4: secrets**
 - All five are set: `XPS_HOST`, `XPS_USERNAME`, `XPS_SSH_KEY` (2026-11-28), `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` (2026-12-30).
-- `XPS_SSH_KEY` is assumed to be the same `xps_deploy` key; the first real deploy proves it. If that run gives `Permission denied (publickey)`, re-save the secret.
+- `XPS_SSH_KEY` is confirmed to be the right key: the first `deploy.yml` run logged in without `Permission denied (publickey)`.
 
 **Two credentials, two jobs:** the Tailscale OAuth client gets the runner **onto the network** as `tag:ci` (reach the door); the SSH deploy key **logs it in** to the XPS (open the door). A leaked Tailscale secret alone only reaches port 22, which still needs the key.
 
@@ -138,19 +138,28 @@ Learn YAML and the Actions tab on their own, before adding Tailscale and SSH.
 
 **Checkpoint**
 - [x] Pushed to `main`; GitHub → **Actions** shows a **Run workflow** button
-- [ ] Clicking it shows ✅ and the log prints the branch you picked. **Blocked (2026-12-30):** the job sits at "Waiting for a runner" because of an account billing lock, not the YAML. The job log shows GitHub parsed and scheduled it. See [notes.md](notes.md)
+- [x] Clicking it shows ✅ (2026-12-30, after a GitHub billing lock cleared; see [notes.md](notes.md)). The log prints "Hello World"; printing the branch is the unfinished stretch goal above
 
 Delete it (or turn it into `deploy.yml`) once it has done its job.
 
-### 1a.3 Write `.github/workflows/deploy.yml`
+### 1a.3 Write `.github/workflows/deploy.yml` (in progress)
+
+**Build pieces**
+| Piece | Adds | Status |
+|---|---|---|
+| 1 | `name`, manual trigger, `permissions`, job + `runs-on` | ✅ |
+| 2 | Step: join Tailscale (`tailscale/github-action@v4`) | ✅ |
+| 3 | Step: SSH to the XPS (`appleboy/ssh-action@v1`), script only prints the hostname | ✅ Run green; log shows `Connected to: XPS-SERVER` (2026-12-30) |
+| 4 | Clone if missing, else `git pull --ff-only` | ⬜ Next |
+| 5 | Run `deploy.ps1`, pass its exit code back | ⬜ |
 
 **Requirements**
-- [ ] `name:` shown in the Actions tab
-- [ ] Trigger: **manual only** (`workflow_dispatch`). No `push`, no `pull_request`. On a public repo, a stranger's PR must never run a workflow that has your secrets
-- [ ] `permissions: contents: read`
-- [ ] One job, `runs-on: ubuntu-latest`
-- [ ] Step 1: join Tailscale with `tailscale/github-action`, using the two `TS_` secrets and `tag:ci` (check its README for the current version and input names)
-- [ ] Step 2: SSH to the XPS with `appleboy/ssh-action`, using the three `XPS_` secrets. Its `script:` is PowerShell that runs **on the XPS** and:
+- [x] `name:` shown in the Actions tab
+- [x] Trigger: **manual only** (`workflow_dispatch`). No `push`, no `pull_request`. On a public repo, a stranger's PR must never run a workflow that has your secrets
+- [x] `permissions: contents: read`
+- [x] One job, `runs-on: ubuntu-latest`
+- [x] Step 1: join Tailscale with `tailscale/github-action`, using the two `TS_` secrets and `tag:ci`. Checked 2026-12-30: latest release v4.4.0; inputs `oauth-client-id`, `oauth-secret`, `tags` (`authkey` is deprecated in favour of OAuth)
+- [ ] Step 2: SSH to the XPS with `appleboy/ssh-action` (latest v1.2.5), using the three `XPS_` secrets (connection verified). Its `script:` is PowerShell that runs **on the XPS** and:
   - [ ] sets the project path: `$HOME\Documents\XPS-Server\<repo>` (use `${{ github.event.repository.name }}` so the file works in other repos)
   - [ ] **if the folder exists:** `git pull --ff-only` from `main`
   - [ ] **if not:** create the parent folder, then `git clone` `main` into it
@@ -167,8 +176,21 @@ Delete it (or turn it into `deploy.yml`) once it has done its job.
 
 **Gotcha:** the **Run workflow** button only appears once the file is on the default branch (`main`).
 
+**YAML lessons**
+- Indentation shows structure (2 spaces, never tabs); `-` starts a list item (each step).
+- `run:` runs a shell command on the runner; `uses:` runs a prebuilt action, pinned with `@v<major>`; `with:` passes its inputs (like stored procedure parameters).
+- `script: |` makes the indented lines below plain text. It's required even for one line when the text contains `: `, and it keeps PowerShell's `:`, `{}`, `#` and `$` away from YAML.
+- Everything outside `script:` runs on the runner; everything inside runs on the XPS.
+
+**What the first green run proved (2026-12-30)**
+- The OAuth credential + `tag:ci` let the runner join, and it left afterwards ("Post Join Tailscale").
+- The Tailscale grant lets `tag:ci` reach the XPS on port 22, and `XPS_HOST` is correct.
+- `XPS_SSH_KEY` is the right key (no `Permission denied (publickey)`).
+- `appleboy/ssh-action` runs scripts fine on a Windows host with PowerShell as the default shell.
+
 **Checkpoint**
-- [ ] GitHub → **Actions** shows the workflow with a **Run workflow** button
+- [x] GitHub → **Actions** shows the workflow with a **Run workflow** button
+- [x] A run with the hostname-only script goes ✅ and prints `Connected to: XPS-SERVER`
 
 ### 1a.4 Test both paths
 

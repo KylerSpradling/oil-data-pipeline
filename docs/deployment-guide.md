@@ -338,7 +338,7 @@ jobs:
 - `workflow_dispatch` only: no `pull_request` trigger. Once the repo is public, a stranger's pull request must never be able to run this workflow with your secrets.
 - Only branches that contain `deploy.yml` appear in the dropdown. Create branches from `main` after this file is merged.
 
-**Verify:** how `appleboy/ssh-action` sends a multi-line script to a Windows host whose default shell is PowerShell. If the first run fails with odd parsing errors, the fallback is a plain `run:` step that pipes the script to `powershell -Command -` over `ssh`.
+**Verified (2026-12-30):** `appleboy/ssh-action@v1` runs the `script:` on the Windows XPS in PowerShell; a one-line script printed `Connected to: XPS-SERVER`. Multi-line scripts are still to be confirmed in phase 1a Piece 4. If they fail with odd parsing errors, the fallback is a plain `run:` step that pipes the script to `powershell -Command -` over `ssh`.
 
 **Checkpoint**
 - [ ] `deploy.yml` is committed and pushed to `main`

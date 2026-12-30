@@ -15,7 +15,9 @@ Scratchpad for quick thoughts, observations, and things to figure out later. Mov
     - Some fields differ → note which fields and how old the rows are, then decide: upsert (latest value) vs keep first-seen on purpose. Record in decisions.md.
 - Note: a single `hours=48` pull only overlaps ~1 day of stored rows. To test older rows, temporarily pull a larger window (up to `hours=720`) for the comparison only.
 
-## GitHub Actions stuck at "Waiting for a runner" (2026-12-30, open)
+## GitHub Actions stuck at "Waiting for a runner" (2026-12-30, resolved)
+- **Resolved the same day:** after the budget change and the payment authorization, queued runs started on their own (Hello World ran ~4h50m after it was queued). A support ticket was also filed; close it or reply that it's resolved.
+- A private repo on the same account was stuck too, which confirmed it was account-wide (billing), not this repo or its YAML.
 - Symptom: `hello.yml` on a **public** repo, `runs-on: ubuntu-latest`, queued for hours at "Waiting for a runner to pick up this job". No error.
 - Ruled out: YAML (job log shows it parsed and scheduled), repo Actions settings (enabled, all actions allowed), githubstatus.com (operational), self-hosted label mix-up (no runners registered).
 - Cause found: all account **budgets** were $0 with "stop usage" on, showing **"Usage blocked"** (GitHub shows $0 of $0 as 100% used). This can block Actions even when public-repo runners cost nothing.
