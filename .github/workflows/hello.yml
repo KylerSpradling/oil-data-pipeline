@@ -1,0 +1,16 @@
+# The name shown in the Actions tab
+name: Hello World
+
+# When it runs: only when you click "Run workflow"
+on:
+  workflow_dispatch:
+
+jobs:
+  # A job's ID: your choice, no spaces (e.g. say-hello)
+  'say-hello':
+    # Which computer: GitHub's temporary Ubuntu machine
+    runs-on: ubuntu-latest
+    steps:
+      # Each step starts with "-". This one runs a shell command.
+      - name: Print a greeting
+        run: echo "Hello World"
